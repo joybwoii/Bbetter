@@ -22,6 +22,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
     switch (status?.toUpperCase()) {
       case 'DELIVERED': return { bg: 'rgba(34,197,94,0.2)', color: 'var(--success)' };
       case 'SHIPPED': return { bg: 'rgba(59,130,246,0.2)', color: 'var(--primary)' };
+      case 'CONFIRMED': return { bg: 'rgba(59,130,246,0.1)', color: '#3b82f6' };
       case 'PROCESSING': return { bg: 'rgba(234,179,8,0.2)', color: '#ca8a04' };
       case 'CANCELLED': return { bg: 'rgba(239,68,68,0.2)', color: 'var(--danger)' };
       default: return { bg: 'rgba(107,114,128,0.2)', color: 'var(--text-muted)' };
@@ -44,7 +45,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
               {order.status || 'Pending'}
             </span>
           </div>
-          <span className={styles.orderDate}>Placed on {new Date(order.createdAt?.seconds * 1000 || order.createdAt).toLocaleString()}</span>
+          <span className={styles.orderDate}>Placed on {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'N/A'}</span>
         </div>
         
         <div style={{ display: 'flex', gap: '0.5rem' }}>

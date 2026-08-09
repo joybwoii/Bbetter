@@ -1,19 +1,22 @@
 "use client";
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 import Script from 'next/script';
 
 export default function CheckoutPage() {
-  const { cart, cartTotal, clearCart } = useCart();
+  const { cart, cartTotal, clearCart, isInitialized } = useCart();
+  const { user } = useAuth();
   const [step, setStep] = useState(1);
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState('');
+  const hasPlacedOrder = React.useRef(false);
 
   // Calculate available payment methods based on cart items
   // Default to true, but if ANY item in cart has the flag set to false explicitly, disable it.
@@ -40,7 +43,13 @@ export default function CheckoutPage() {
   };
 
   useEffect(() => {
-    if (cart.length === 0 && !orderSuccess) {
+    if (user?.email && !formData.email) {
+      setFormData(prev => ({ ...prev, email: user.email! }));
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (cart.length === 0 && !orderSuccess && !hasPlacedOrder.current) {
       router.replace('/cart');
     }
   }, [cart, router, orderSuccess]);
@@ -64,7 +73,8 @@ export default function CheckoutPage() {
             items: cart,
             shipping: formData,
             total: cartTotal,
-            paymentMethod: formData.paymentMethod === 'cod' ? 'COD' : 'ONLINE'
+            paymentMethod: formData.paymentMethod === 'cod' ? 'COD' : 'ONLINE',
+            userEmail: user?.email || formData.email
           }
         })
       });
@@ -112,6 +122,7 @@ export default function CheckoutPage() {
               });
               const verifyData = await verifyRes.json();
               if (verifyData.success) {
+                hasPlacedOrder.current = true;
                 if (clearCart) clearCart();
                 setPlacedOrderId(orderData.documentId);
                 setOrderSuccess(true);
@@ -150,6 +161,7 @@ export default function CheckoutPage() {
       }
 
       if (orderData.success) {
+          hasPlacedOrder.current = true;
           if (clearCart) clearCart();
           setPlacedOrderId(orderData.documentId);
           setOrderSuccess(true);
@@ -163,7 +175,9 @@ export default function CheckoutPage() {
     }
   };
 
-  if (cart.length === 0 && !orderSuccess) return null;
+  // Prevent rendering if cart is empty and no order has been placed
+  if (!isInitialized) return null;
+  if (cart.length === 0 && !orderSuccess && !hasPlacedOrder.current) return null;
 
   return (
     <div className={styles.checkoutContainer}>
@@ -428,23 +442,44 @@ export default function CheckoutPage() {
 
       </div>
 
+      {/* Processing Overlay */}
+      {isProcessing && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', animation: 'backdrop-in 0.3s ease-out' }}>
+          <div style={{ backgroundColor: 'var(--surface)', padding: '3rem 2.5rem', borderRadius: 'var(--radius-lg)', maxWidth: '380px', width: '90%', textAlign: 'center', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.4)', border: '1px solid var(--border)', animation: 'slide-up 0.3s ease-out' }}>
+            <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'linear-gradient(135deg, #d4af37, #b8972e)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto', boxShadow: '0 8px 24px rgba(212, 175, 55, 0.35)' }}>
+              <span className="spinner" style={{ width: '2rem', height: '2rem', border: '3px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', margin: 0 }}></span>
+            </div>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--foreground)' }}>Placing Your Order</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.6 }}>Please wait while we securely process your order. Do not close this window.</p>
+            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', marginTop: '1.5rem' }}>
+              {[0, 1, 2].map(i => (
+                <div key={i} style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent)', animation: `spin 1s ${i * 0.2}s ease-in-out infinite alternate`, opacity: 0.6 }} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
       {orderSuccess && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(8px)' }}>
-          <div style={{ backgroundColor: 'var(--surface)', padding: '3rem 2rem', borderRadius: 'var(--radius-lg)', maxWidth: '450px', width: '90%', textAlign: 'center', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', border: '1px solid var(--border)', animation: 'slide-up 0.4s ease-out' }}>
-            <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 2rem auto', boxShadow: '0 10px 25px rgba(212, 175, 55, 0.4)' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', animation: 'backdrop-in 0.3s ease-out' }}>
+          <div style={{ backgroundColor: 'var(--surface)', padding: '3rem 2rem', borderRadius: 'var(--radius-lg)', maxWidth: '450px', width: '90%', textAlign: 'center', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.35)', border: '1px solid var(--border)', animation: 'slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+            <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #10b981, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 2rem auto', boxShadow: '0 12px 28px rgba(16, 185, 129, 0.4)' }}>
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
-            <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--foreground)' }}>Order Placed!</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.6 }}>Your order has been successfully placed. We are preparing it for shipment.</p>
+            <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--foreground)' }}>Order Placed! 🎉</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.6 }}>Your order has been successfully placed. We are preparing it for shipment!</p>
             {placedOrderId && (
               <div style={{ padding: '1rem', backgroundColor: 'var(--surface-hover)', borderRadius: 'var(--radius-md)', marginBottom: '2rem', border: '1px dashed var(--border)' }}>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Order ID</span>
-                <p style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: '1.125rem', color: 'var(--foreground)' }}>{placedOrderId}</p>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order ID</span>
+                <p style={{ fontWeight: 700, fontFamily: 'monospace', fontSize: '1rem', color: 'var(--foreground)', marginTop: '0.25rem', wordBreak: 'break-all' }}>{placedOrderId}</p>
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <Link href={`/track-order?id=${placedOrderId}`} className="btn btn-primary">Track Order</Link>
-              <Link href="/" className="btn btn-outline">Continue Shopping</Link>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Link href="/my-orders" className="btn btn-primary">View My Orders</Link>
+              <Link href={`/track-order?id=${placedOrderId}`} className="btn btn-outline">Track This Order</Link>
+              <Link href="/" style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Continue Shopping →</Link>
             </div>
           </div>
         </div>
@@ -452,3 +487,4 @@ export default function CheckoutPage() {
     </div>
   );
 }
+

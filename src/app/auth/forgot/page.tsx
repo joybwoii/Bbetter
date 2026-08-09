@@ -29,6 +29,7 @@ export default function ForgotPasswordPage() {
       if (!auth || typeof auth.onAuthStateChanged !== 'function') {
         throw new Error('Authentication is not initialized properly.');
       }
+      if (!auth) throw new Error('Auth is not initialized');
       await sendPasswordResetEmail(auth, email);
       setSuccess('Password reset link sent! Please check your email.');
     } catch (err: any) {

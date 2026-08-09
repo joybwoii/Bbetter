@@ -20,7 +20,7 @@ function LoginContent() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      if (auth) await signOut(auth);
       await logoutUser();
       router.push('/');
       router.refresh();
@@ -40,6 +40,7 @@ function LoginContent() {
 
     try {
       // 1. Sign in on client to get ID Token
+      if (!auth) throw new Error('Auth is not initialized');
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const idToken = await userCredential.user.getIdToken();
 

@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { auth } from '@/lib/firebase/config';
 import { signOut } from 'firebase/auth';
 import { logoutUser } from '@/lib/actions/auth';
-import { Category } from '@/lib/actions/firestore';
+import { Category } from '@/types';
 
 export default function Header({ categories = [] }: { categories?: Category[] }) {
   const { cartCount, setIsCartOpen } = useCart();
@@ -28,7 +28,7 @@ export default function Header({ categories = [] }: { categories?: Category[] })
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      if (auth) await signOut(auth);
       await logoutUser();
       router.push('/');
       router.refresh();
@@ -42,8 +42,8 @@ export default function Header({ categories = [] }: { categories?: Category[] })
     <header className={`${styles.header} glass`}>
       <div className="container">
         <nav className={styles.nav}>
-          <Link href="/" className={styles.brand}>
-            <span className={styles.brandB}>B</span>better
+          <Link href="/" className={styles.brand} style={{ display: 'flex', alignItems: 'center' }}>
+            <img src="/logo-full.png" alt="Bbetter" style={{ height: '32px', width: 'auto' }} />
           </Link>
 
           <div className={styles.links}>

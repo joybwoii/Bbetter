@@ -35,6 +35,7 @@ function RegisterContent() {
       }
 
       // 2. Sign in on client to get ID Token
+      if (!auth) throw new Error('Auth is not initialized');
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const idToken = await userCredential.user.getIdToken();
 

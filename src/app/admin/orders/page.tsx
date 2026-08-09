@@ -9,6 +9,7 @@ export default async function AdminOrdersPage() {
     switch (status?.toUpperCase()) {
       case 'DELIVERED': return { bg: 'rgba(34,197,94,0.2)', color: 'var(--success)' };
       case 'SHIPPED': return { bg: 'rgba(59,130,246,0.2)', color: 'var(--primary)' };
+      case 'CONFIRMED': return { bg: 'rgba(59,130,246,0.1)', color: '#3b82f6' };
       case 'PROCESSING': return { bg: 'rgba(234,179,8,0.2)', color: '#ca8a04' };
       case 'CANCELLED': return { bg: 'rgba(239,68,68,0.2)', color: 'var(--danger)' };
       default: return { bg: 'rgba(107,114,128,0.2)', color: 'var(--text-muted)' };
@@ -43,7 +44,7 @@ export default async function AdminOrdersPage() {
               return (
                 <tr key={order.id}>
                   <td style={{ fontWeight: 600 }}>#{order.id.slice(0, 8).toUpperCase()}</td>
-                  <td>{new Date(order.createdAt?.seconds * 1000 || order.createdAt).toLocaleDateString()}</td>
+                  <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</td>
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span>{order.shipping?.firstName} {order.shipping?.lastName}</span>

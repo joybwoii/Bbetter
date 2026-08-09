@@ -7,8 +7,8 @@ export default function Footer() {
       <div className="container">
         <div className={styles.grid}>
           <div className={styles.brandInfo}>
-            <Link href="/" className={styles.brand}>
-              <span className={styles.brandB}>B</span>better
+            <Link href="/" className={styles.brand} style={{ display: 'flex', alignItems: 'center' }}>
+              <img src="/logo-full.png" alt="Bbetter" style={{ height: '32px', width: 'auto' }} />
             </Link>
             <p className={styles.description}>
               Elevating your presence with exclusive, premium fragrances crafted for elegance.

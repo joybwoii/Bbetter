@@ -14,18 +14,27 @@ export async function getDashboardStats() {
     
     // Fetch all and sort in memory to avoid any index issues
     const allOrdersSnapTemp = await adminDb.collection('orders').get();
-    let finalOrders = allOrdersSnapTemp.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    let finalOrders = allOrdersSnapTemp.docs.map(doc => {
+      const data = doc.data();
+      return { 
+        id: doc.id, 
+        ...data,
+        createdAt: data.createdAt && typeof data.createdAt.toDate === 'function' 
+          ? data.createdAt.toDate().toISOString() 
+          : data.createdAt 
+      } as Order;
+    });
     finalOrders.sort((a, b) => {
-      const timeA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : (new Date(a.createdAt).getTime() || 0);
-      const timeB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (new Date(b.createdAt).getTime() || 0);
+      const timeA = new Date(a.createdAt || 0).getTime();
+      const timeB = new Date(b.createdAt || 0).getTime();
       return timeB - timeA;
     });
     
     const recentUsersSnapTemp = await adminDb.collection('users').get();
     let recentUsers = recentUsersSnapTemp.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserProfile));
     recentUsers.sort((a, b) => {
-      const timeA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : (new Date(a.createdAt).getTime() || 0);
-      const timeB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (new Date(b.createdAt).getTime() || 0);
+      const timeA = new Date(a.createdAt || 0).getTime();
+      const timeB = new Date(b.createdAt || 0).getTime();
       return timeB - timeA;
     });
 
@@ -33,7 +42,16 @@ export async function getDashboardStats() {
     recentUsers = recentUsers.slice(0, 5);
 
     const allOrdersSnap = await adminDb.collection('orders').get();
-    const allOrders = allOrdersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    const allOrders = allOrdersSnap.docs.map(doc => {
+      const data = doc.data();
+      return { 
+        id: doc.id, 
+        ...data,
+        createdAt: data.createdAt && typeof data.createdAt.toDate === 'function' 
+          ? data.createdAt.toDate().toISOString() 
+          : data.createdAt 
+      } as Order;
+    });
 
     let totalSales = 0;
     let activeOrders = 0;
@@ -247,10 +265,19 @@ export async function getOrders(): Promise<Order[]> {
   try {
     await verifyAdmin();
     const snap = await adminDb.collection('orders').get();
-    const orders = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
+    const orders = snap.docs.map(doc => {
+      const data = doc.data();
+      return { 
+        id: doc.id, 
+        ...data,
+        createdAt: data.createdAt && typeof data.createdAt.toDate === 'function' 
+          ? data.createdAt.toDate().toISOString() 
+          : data.createdAt 
+      } as Order;
+    });
     orders.sort((a, b) => {
-      const timeA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : (new Date(a.createdAt).getTime() || 0);
-      const timeB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (new Date(b.createdAt).getTime() || 0);
+      const timeA = new Date(a.createdAt || 0).getTime();
+      const timeB = new Date(b.createdAt || 0).getTime();
       return timeB - timeA;
     });
     return orders;
@@ -267,7 +294,14 @@ export async function getOrderById(id: string): Promise<Order | null> {
     if (!doc.exists) {
       return null;
     }
-    return { id: doc.id, ...doc.data() } as Order;
+    const data = doc.data() || {};
+    return { 
+      id: doc.id, 
+      ...data,
+      createdAt: data.createdAt && typeof data.createdAt.toDate === 'function'
+        ? data.createdAt.toDate().toISOString()
+        : data.createdAt
+    } as Order;
   } catch (error) {
     console.error(error);
     return null;

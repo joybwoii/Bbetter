@@ -35,6 +35,7 @@ export default function StatusUpdateForm({ orderId, currentStatus }: StatusUpdat
           disabled={loading}
         >
           <option value="PENDING">Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
           <option value="PROCESSING">Processing</option>
           <option value="SHIPPED">Shipped</option>
           <option value="DELIVERED">Delivered</option>

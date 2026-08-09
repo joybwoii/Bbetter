@@ -36,7 +36,7 @@ export default async function AdminUsersPage() {
                    </div>
                 </td>
                 <td>{user.email}</td>
-                <td>{user.createdAt ? new Date(user.createdAt?.seconds * 1000 || user.createdAt).toLocaleDateString() : 'N/A'}</td>
+                <td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</td>
                 <td>
                   <span className={styles.badge} style={{ background: 'rgba(34,197,94,0.2)', color: 'var(--success)' }}>
                     Active

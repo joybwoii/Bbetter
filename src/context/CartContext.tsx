@@ -8,6 +8,8 @@ export interface CartItem {
   quantity: number;
   image?: string;
   category?: string;
+  isCODEnabled?: boolean;
+  isOnlinePaymentEnabled?: boolean;
 }
 
 interface CartContextType {
@@ -20,6 +22,7 @@ interface CartContextType {
   cartCount: number;
   isCartOpen: boolean;
   setIsCartOpen: (isOpen: boolean) => void;
+  isInitialized: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -96,7 +99,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       cartTotal, 
       cartCount,
       isCartOpen,
-      setIsCartOpen
+      setIsCartOpen,
+      isInitialized
     }}>
       {children}
     </CartContext.Provider>

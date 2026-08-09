@@ -105,7 +105,7 @@ export default function TrackOrderPage() {
             <div style={{ display: 'grid', gap: '1rem', fontSize: '0.95rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Order Date:</span>
-                <span style={{ fontWeight: 500 }}>{new Date(order.createdAt).toLocaleDateString()}</span>
+                <span style={{ fontWeight: 500 }}>{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Payment Method:</span>
