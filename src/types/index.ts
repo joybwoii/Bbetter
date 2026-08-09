@@ -71,6 +71,7 @@ export interface Order {
   status: 'Pending' | 'Confirmed' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   paymentMethod: 'COD' | 'ONLINE';
   paymentStatus: 'Pending' | 'Paid' | 'Failed';
+  userEmail?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   createdAt?: string;

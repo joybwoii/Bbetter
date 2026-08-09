@@ -1,6 +1,8 @@
 import { getDashboardStats } from '@/lib/actions/admin';
 import styles from './admin.module.css';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboard() {
   const stats = await getDashboardStats() as any;
 

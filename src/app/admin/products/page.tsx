@@ -4,6 +4,8 @@ import styles from '../admin.module.css';
 import DeleteProductButton from './components/DeleteProductButton';
 import ToggleProductStatusButton from './components/ToggleProductStatusButton';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminProductsPage() {
   const products = await getProducts();
 

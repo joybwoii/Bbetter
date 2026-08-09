@@ -1,30 +1,41 @@
 "use client";
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { getUserOrdersByEmail } from '@/lib/actions/firestore';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Order } from '@/types';
 
 export default function MyOrdersPage() {
   const { user, loading: authLoading } = useAuth();
-  const [orders, setOrders] = useState<import('@/types').Order[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchOrders = useCallback(async (isRefresh = false) => {
-    if (!user?.email) {
+    if (!user) {
       setLoading(false);
       return;
     }
     if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+    setError(null);
+
     try {
-      const fetchedOrders = await getUserOrdersByEmail(user.email);
-      setOrders(fetchedOrders);
+      const res = await fetch('/api/user-orders', { credentials: 'include' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Failed to fetch orders');
+      }
+      const data = await res.json();
+      setOrders(data.orders || []);
     } catch (err) {
       console.error("Failed to fetch orders:", err);
+      setError(err instanceof Error ? err.message : 'Could not load orders.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
-    setLoading(false);
-    setRefreshing(false);
   }, [user]);
 
   useEffect(() => {
@@ -97,6 +108,13 @@ export default function MyOrdersPage() {
         </button>
       </div>
 
+      {error && (
+        <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#dc2626', padding: '1rem 1.25rem', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          {error}
+        </div>
+      )}
+
       {orders.length === 0 ? (
         <div style={{ backgroundColor: 'var(--surface)', padding: '4rem 2rem', borderRadius: 'var(--radius-lg)', textAlign: 'center', border: '1px solid var(--border)' }}>
           <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>📦</div>
@@ -118,11 +136,7 @@ export default function MyOrdersPage() {
                   <div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.2rem' }}>Placed</div>
                     <div style={{ fontWeight: 500, fontSize: '0.9rem' }}>
-                      {order.createdAt ? new Date(
-                        (order.createdAt as any).seconds
-                          ? (order.createdAt as any).seconds * 1000
-                          : order.createdAt
-                      ).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                      {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
                     </div>
                   </div>
                   <div>
@@ -150,7 +164,7 @@ export default function MyOrdersPage() {
               {/* Items */}
               <div style={{ padding: '1.5rem' }}>
                 <div style={{ display: 'grid', gap: '0.875rem', marginBottom: '1.5rem' }}>
-                  {order.items?.map((item: import('@/types').OrderItem, index: number) => (
+                  {order.items?.map((item, index) => (
                     <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                       {item.image && (
                         <div style={{ width: '52px', height: '52px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', overflow: 'hidden', flexShrink: 0, position: 'relative', backgroundColor: 'var(--surface-hover)' }}>

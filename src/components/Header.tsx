@@ -12,7 +12,7 @@ import { Category } from '@/types';
 
 export default function Header({ categories = [] }: { categories?: Category[] }) {
   const { cartCount, setIsCartOpen } = useCart();
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -82,9 +82,11 @@ export default function Header({ categories = [] }: { categories?: Category[] })
                       <div style={{ padding: '0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)', borderBottom: '1px solid var(--border)', marginBottom: '0.5rem', wordBreak: 'break-all' }}>
                         {user.email}
                       </div>
-                      <Link href="/admin" className={styles.link} style={{ display: 'block', padding: '0.5rem', margin: 0, textAlign: 'left', fontWeight: 'bold' }} onClick={() => setShowDropdown(false)}>
-                        Admin Dashboard
-                      </Link>
+                      {isAdmin && (
+                        <Link href="/admin" className={styles.link} style={{ display: 'block', padding: '0.5rem', margin: 0, textAlign: 'left', fontWeight: 'bold' }} onClick={() => setShowDropdown(false)}>
+                          Admin Dashboard
+                        </Link>
+                      )}
                       <Link href="/my-orders" className={styles.link} style={{ display: 'block', padding: '0.5rem', margin: 0, textAlign: 'left' }} onClick={() => setShowDropdown(false)}>
                         My Orders
                       </Link>

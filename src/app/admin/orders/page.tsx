@@ -2,6 +2,8 @@ import { getOrders } from '@/lib/actions/admin';
 import Link from 'next/link';
 import styles from '../admin.module.css';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminOrdersPage() {
   const orders = await getOrders();
 
