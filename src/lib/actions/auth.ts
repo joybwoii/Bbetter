@@ -96,7 +96,7 @@ export async function verifyAdmin() {
   const userData = userDoc.data();
 
   // ENFORCE role check — only ADMIN role passes, but explicitly allow adminbbetter@gmail.com
-  const userEmail = decodedClaims.email?.toLowerCase();
+  const userEmail = decodedClaims.email?.toLowerCase().trim();
   if (userData?.role !== 'ADMIN' && userEmail !== 'adminbbetter@gmail.com') {
     throw new Error('Forbidden: Admin access required');
   }

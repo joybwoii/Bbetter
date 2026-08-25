@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (firebaseUser && db) {
         try {
-          if (firebaseUser.email?.toLowerCase() === 'adminbbetter@gmail.com') {
+          if (firebaseUser.email?.toLowerCase().trim() === 'adminbbetter@gmail.com') {
             setIsAdmin(true);
           } else {
             const userDocRef = doc(db, 'users', firebaseUser.uid);

@@ -14,11 +14,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!loading) {
       if (!user) {
         router.replace('/auth/login');
-      } else if (!isAdmin) {
-        router.replace('/');
       }
     }
-  }, [loading, user, isAdmin, router]);
+  }, [loading, user, router]);
 
   // Show loading while checking auth
   if (loading) {
@@ -30,16 +28,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // Don't render children if not admin
-  if (!user || !isAdmin) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '1rem', padding: '2rem', textAlign: 'center' }}>
-        <div style={{ fontSize: '4rem', marginBottom: '0.5rem' }}>🔒</div>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700 }}>Access Denied</h1>
-        <p style={{ color: 'var(--text-muted)', maxWidth: '400px' }}>You do not have permission to view this page. Only authorized administrators can access this area.</p>
-        <Link href="/" className="btn btn-primary" style={{ marginTop: '1rem' }}>Return to Store</Link>
-      </div>
-    );
+  // Don't render children if not user
+  if (!user) {
+    return null;
   }
 
   const navItems = [
