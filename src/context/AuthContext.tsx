@@ -32,13 +32,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (firebaseUser && db) {
         try {
-          const userDocRef = doc(db, 'users', firebaseUser.uid);
-          const userDoc = await getDoc(userDocRef);
-          if (userDoc.exists()) {
-            const data = userDoc.data();
-            setIsAdmin(data?.role === 'ADMIN');
+          if (firebaseUser.email?.toLowerCase() === 'adminbbetter@gmail.com') {
+            setIsAdmin(true);
           } else {
-            setIsAdmin(false);
+            const userDocRef = doc(db, 'users', firebaseUser.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+              const data = userDoc.data();
+              setIsAdmin(data?.role === 'ADMIN');
+            } else {
+              setIsAdmin(false);
+            }
           }
         } catch {
           setIsAdmin(false);
