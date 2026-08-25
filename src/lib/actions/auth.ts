@@ -87,6 +87,18 @@ export async function verifyAdmin() {
     throw new Error('Unauthorized: Invalid or expired session');
   }
 
+  const userEmail = decodedClaims.email?.toLowerCase().trim();
+
+  // If this is the hardcoded admin email, let them through immediately
+  // without even checking the database user record to prevent 'Unauthorized' errors.
+  if (userEmail === 'adminbbetter@gmail.com') {
+    return {
+      uid: decodedClaims.uid,
+      email: decodedClaims.email,
+      role: 'ADMIN',
+    };
+  }
+
   const userDoc = await adminDb.collection('users').doc(decodedClaims.uid).get();
 
   if (!userDoc.exists) {
@@ -95,16 +107,15 @@ export async function verifyAdmin() {
 
   const userData = userDoc.data();
 
-  // ENFORCE role check — only ADMIN role passes, but explicitly allow adminbbetter@gmail.com
-  const userEmail = decodedClaims.email?.toLowerCase().trim();
-  if (userData?.role !== 'ADMIN' && userEmail !== 'adminbbetter@gmail.com') {
+  // ENFORCE role check — only ADMIN role passes
+  if (userData?.role !== 'ADMIN') {
     throw new Error('Forbidden: Admin access required');
   }
 
   return {
     uid: decodedClaims.uid,
     email: decodedClaims.email,
-    role: userEmail === 'adminbbetter@gmail.com' ? 'ADMIN' : userData?.role,
+    role: userData?.role,
   };
 }
 
