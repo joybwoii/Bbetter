@@ -75,6 +75,7 @@ function RegisterContent() {
 
         <form onSubmit={handleSubmit}>
           {method === 'email' ? (
+            <>
               <div className={styles.formGroup}>
                 <label className={styles.label} htmlFor="name">Full Name</label>
                 <input type="text" name="name" id="name" className="input" placeholder="Your Name" required />
@@ -87,6 +88,8 @@ function RegisterContent() {
                 <label className={styles.label} htmlFor="password">Password</label>
                 <input type="password" name="password" id="password" className="input" placeholder="Create a password" required minLength={6} />
               </div>
+            </>
+          ) : null}
 
           <button 
             type="submit" 
