@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import styles from './Header.module.css';
@@ -16,6 +16,27 @@ export default function Header({ categories = [] }: { categories?: Category[] })
   const router = useRouter();
   const pathname = usePathname();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setShowSearch(false);
+      setSearchQuery('');
+    }
+  };
 
   const navLink = (href: string, label: string) => (
     <Link 
@@ -39,12 +60,17 @@ export default function Header({ categories = [] }: { categories?: Category[] })
   };
 
   return (
-    <header className={`${styles.header} glass`}>
+    <header className={`${styles.header} ${isScrolled ? styles.scrolled : ''}`}>
       <div className="container">
         <nav className={styles.nav}>
-          <Link href="/" className={styles.brand} style={{ display: 'flex', alignItems: 'center' }}>
-            <img src="/logo-full.png" alt="Bbetter" style={{ height: '32px', width: 'auto' }} />
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <button className={styles.mobileMenuBtn} onClick={() => setIsMobileMenuOpen(true)}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <Link href="/" className={styles.brand} style={{ display: 'flex', alignItems: 'center' }}>
+              <span style={{ fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.05em', textTransform: 'uppercase' }}>Bbetter</span>
+            </Link>
+          </div>
 
           <div className={styles.links}>
             {categories.map((category) => (
@@ -61,9 +87,25 @@ export default function Header({ categories = [] }: { categories?: Category[] })
           </div>
 
           <div className={styles.actions}>
-            <button className={styles.iconBtn} aria-label="Search">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            </button>
+            {showSearch ? (
+              <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--surface)', borderRadius: 'var(--radius-full)', padding: '0.25rem 0.5rem', border: '1px solid var(--border)' }}>
+                <input 
+                  type="text" 
+                  autoFocus
+                  placeholder="Search..." 
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: '0.875rem', width: '120px', paddingLeft: '0.5rem' }} 
+                />
+                <button type="button" onClick={() => setShowSearch(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', color: 'var(--text-muted)' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </form>
+            ) : (
+              <button className={styles.iconBtn} aria-label="Search" onClick={() => setShowSearch(true)}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </button>
+            )}
             
             <div style={{ position: 'relative' }}>
               {user && !loading ? (
@@ -117,6 +159,33 @@ export default function Header({ categories = [] }: { categories?: Category[] })
           </div>
         </nav>
       </div>
+
+      {/* Mobile Drawer */}
+      {isMobileMenuOpen && (
+        <div className={styles.mobileDrawerOverlay} onClick={() => setIsMobileMenuOpen(false)}>
+          <div className={styles.mobileDrawer} onClick={e => e.stopPropagation()}>
+            <div className={styles.mobileDrawerHeader}>
+              <span style={{ fontWeight: 800, fontSize: '1.25rem', textTransform: 'uppercase' }}>Menu</span>
+              <button onClick={() => setIsMobileMenuOpen(false)} className={styles.iconBtn}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+            <div className={styles.mobileDrawerLinks}>
+              {categories.map((category) => (
+                <div key={category.id} onClick={() => setIsMobileMenuOpen(false)}>
+                  {navLink(`/category/${category.id}`, category.name)}
+                </div>
+              ))}
+              {categories.length === 0 && (
+                <>
+                  <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/men', 'Men')}</div>
+                  <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/women', 'Women')}</div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

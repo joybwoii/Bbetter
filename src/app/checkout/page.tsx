@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import Script from 'next/script';
 
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart, isInitialized } = useCart();
   const { user } = useAuth();
+  const { error: showError } = useToast();
   const [step, setStep] = useState(1);
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -58,7 +60,7 @@ export default function CheckoutPage() {
     // Validate Mobile Number
     const phoneRegex = /^[0-9]{10,}$/;
     if (!phoneRegex.test(formData.phone.replace(/[\s-]/g, ''))) {
-      alert('Please enter a valid mobile number (at least 10 digits).');
+      showError('Please enter a valid mobile number (at least 10 digits).');
       return;
     }
 
@@ -82,7 +84,7 @@ export default function CheckoutPage() {
       const orderData = await orderRes.json();
       
       if (orderData.error) {
-        alert(orderData.error);
+        showError(orderData.error);
         setIsProcessing(false);
         return;
       }
@@ -96,7 +98,7 @@ export default function CheckoutPage() {
         const rzpOrderData = await rzpOrderRes.json();
         
         if (rzpOrderData.error) {
-          alert('Failed to initialize payment gateway.');
+          showError('Failed to initialize payment gateway. Please try again.');
           setIsProcessing(false);
           return;
         }
@@ -128,11 +130,11 @@ export default function CheckoutPage() {
                 setOrderSuccess(true);
                 setIsProcessing(false);
               } else {
-                alert('Payment verification failed.');
+                showError('Payment verification failed. Please contact support.');
                 setIsProcessing(false);
               }
-            } catch (err) {
-              alert('Error verifying payment.');
+            } catch {
+              showError('Error verifying payment. Please contact support.');
               setIsProcessing(false);
             }
           },
@@ -153,7 +155,7 @@ export default function CheckoutPage() {
 
         const rzp1 = new (window as unknown as { Razorpay: new (options: unknown) => { on: (event: string, handler: (resp: { error: { description: string } }) => void) => void; open: () => void; } }).Razorpay(options);
         rzp1.on('payment.failed', function (response: { error: { description: string } }) {
-          alert('Payment Failed: ' + response.error.description);
+          showError('Payment failed: ' + response.error.description);
           setIsProcessing(false);
         });
         rzp1.open();
@@ -170,14 +172,15 @@ export default function CheckoutPage() {
 
     } catch (err) {
       console.error(err);
-      alert('Something went wrong!');
+      showError('Something went wrong. Please try again.');
       setIsProcessing(false);
     }
   };
 
   // Prevent rendering if cart is empty and no order has been placed
+  const orderPlaced = hasPlacedOrder.current;
   if (!isInitialized) return null;
-  if (cart.length === 0 && !orderSuccess && !hasPlacedOrder.current) return null;
+  if (cart.length === 0 && !orderSuccess && !orderPlaced) return null;
 
   return (
     <div className={styles.checkoutContainer}>
@@ -444,18 +447,13 @@ export default function CheckoutPage() {
 
       {/* Processing Overlay */}
       {isProcessing && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', animation: 'backdrop-in 0.3s ease-out' }}>
-          <div style={{ backgroundColor: 'var(--surface)', padding: '3rem 2.5rem', borderRadius: 'var(--radius-lg)', maxWidth: '380px', width: '90%', textAlign: 'center', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.4)', border: '1px solid var(--border)', animation: 'slide-up 0.3s ease-out' }}>
-            <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'linear-gradient(135deg, #d4af37, #b8972e)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto', boxShadow: '0 8px 24px rgba(212, 175, 55, 0.35)' }}>
-              <span className="spinner" style={{ width: '2rem', height: '2rem', border: '3px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', margin: 0 }}></span>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.9)', animation: 'fadeIn 0.2s ease-out' }}>
+          <div style={{ padding: '3rem 2.5rem', maxWidth: '380px', width: '90%', textAlign: 'center' }}>
+            <div style={{ width: '64px', height: '64px', borderRadius: '0', background: 'var(--foreground)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>
+              <span className="spinner" style={{ width: '2rem', height: '2rem', border: '3px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', margin: 0 }}></span>
             </div>
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--foreground)' }}>Placing Your Order</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.6 }}>Please wait while we securely process your order. Do not close this window.</p>
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', marginTop: '1.5rem' }}>
-              {[0, 1, 2].map(i => (
-                <div key={i} style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent)', animation: `spin 1s ${i * 0.2}s ease-in-out infinite alternate`, opacity: 0.6 }} />
-              ))}
-            </div>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '0.75rem', color: 'var(--foreground)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Processing Order</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: 1.6 }}>Please wait while we securely process your order.</p>
           </div>
         </div>
       )}
@@ -463,23 +461,22 @@ export default function CheckoutPage() {
 
 
       {orderSuccess && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', animation: 'backdrop-in 0.3s ease-out' }}>
-          <div style={{ backgroundColor: 'var(--surface)', padding: '3rem 2rem', borderRadius: 'var(--radius-lg)', maxWidth: '450px', width: '90%', textAlign: 'center', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.35)', border: '1px solid var(--border)', animation: 'slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-            <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #10b981, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 2rem auto', boxShadow: '0 12px 28px rgba(16, 185, 129, 0.4)' }}>
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--background)', animation: 'fadeIn 0.2s ease-out' }}>
+          <div style={{ padding: '3rem 2rem', maxWidth: '450px', width: '90%', textAlign: 'center' }}>
+            <div style={{ width: '64px', height: '64px', background: 'var(--foreground)', color: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 2rem auto' }}>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
-            <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--foreground)' }}>Order Placed! 🎉</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.6 }}>Your order has been successfully placed. We are preparing it for shipment!</p>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--foreground)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order Confirmed</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: 1.6, fontSize: '0.9rem' }}>Your order has been successfully placed.</p>
             {placedOrderId && (
-              <div style={{ padding: '1rem', backgroundColor: 'var(--surface-hover)', borderRadius: 'var(--radius-md)', marginBottom: '2rem', border: '1px dashed var(--border)' }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order ID</span>
-                <p style={{ fontWeight: 700, fontFamily: 'monospace', fontSize: '1rem', color: 'var(--foreground)', marginTop: '0.25rem', wordBreak: 'break-all' }}>{placedOrderId}</p>
+              <div style={{ padding: '1rem', border: '1px solid var(--border)', marginBottom: '2.5rem' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order Number</span>
+                <p style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: '1rem', color: 'var(--foreground)', marginTop: '0.25rem', wordBreak: 'break-all' }}>{placedOrderId}</p>
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <Link href="/my-orders" className="btn btn-primary">View My Orders</Link>
-              <Link href={`/track-order?id=${placedOrderId}`} className="btn btn-outline">Track This Order</Link>
-              <Link href="/" style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Continue Shopping →</Link>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <Link href="/my-orders" className="btn btn-primary" style={{ padding: '1rem' }}>View Order Details</Link>
+              <Link href="/" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Continue Shopping</Link>
             </div>
           </div>
         </div>

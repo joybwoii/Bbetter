@@ -2,10 +2,12 @@
 import { useState, useEffect } from 'react';
 import { getSettings, saveSettings } from '@/lib/actions/admin';
 import styles from '../admin.module.css';
+import { useToast } from '@/context/ToastContext';
 
 export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { success, error: showError } = useToast();
   const [settings, setSettings] = useState<any>({
     storeName: '',
     supportEmail: '',
@@ -33,9 +35,9 @@ export default function AdminSettingsPage() {
     const result = await saveSettings(settings);
     setSaving(false);
     if (result.success) {
-      alert('Settings saved successfully');
+      success('Settings saved successfully');
     } else {
-      alert(result.error || 'Failed to save settings');
+      showError(result.error || 'Failed to save settings');
     }
   };
 

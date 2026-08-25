@@ -3,43 +3,42 @@
 import { toggleProductStatus } from '@/lib/actions/admin';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useToast } from '@/context/ToastContext';
 
 export default function ToggleProductStatusButton({ id, isActive }: { id: string, isActive: boolean }) {
   const router = useRouter();
+  const { success, error: showError } = useToast();
   const [isPending, setIsPending] = useState(false);
 
-  const handleToggle = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleToggle = async () => {
     setIsPending(true);
     try {
       const result = await toggleProductStatus(id, isActive);
       if (result.success) {
+        success(isActive ? 'Product deactivated' : 'Product activated');
         router.refresh();
       } else {
-        alert(result.error || 'Failed to update status');
+        showError(result.error || 'Failed to update status');
       }
-    } catch (error) {
-      console.error(error);
-      alert('An error occurred while updating the product status');
+    } catch {
+      showError('An error occurred while updating the product status');
     } finally {
       setIsPending(false);
     }
   };
 
   return (
-    <form onSubmit={handleToggle}>
-      <button 
-        type="submit" 
-        className="btn btn-outline" 
-        disabled={isPending}
-        style={{ 
-          padding: '0.25rem 0.75rem', 
-          fontSize: '0.75rem',
-          opacity: isPending ? 0.5 : 1
-        }}
-      >
-        {isPending ? 'Updating...' : (isActive ? 'Deactivate' : 'Activate')}
-      </button>
-    </form>
+    <button
+      onClick={handleToggle}
+      disabled={isPending}
+      className="btn btn-outline"
+      style={{
+        padding: '0.25rem 0.75rem',
+        fontSize: '0.75rem',
+        opacity: isPending ? 0.5 : 1
+      }}
+    >
+      {isPending ? 'Updating...' : (isActive ? 'Deactivate' : 'Activate')}
+    </button>
   );
 }

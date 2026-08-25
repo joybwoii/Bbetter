@@ -23,9 +23,6 @@ export default function ProductActions({ product }: ProductActionsProps) {
   const handleAddToCart = async () => {
     if (isAdding || isBuying) return;
     setIsAdding(true);
-    
-    // Simulate premium network latency
-    await new Promise(resolve => setTimeout(resolve, 650));
 
     const item: CartItem = {
       id: product.id,
@@ -42,9 +39,6 @@ export default function ProductActions({ product }: ProductActionsProps) {
   const handleBuyNow = async () => {
     if (isAdding || isBuying) return;
     setIsBuying(true);
-
-    // Simulate premium network latency
-    await new Promise(resolve => setTimeout(resolve, 650));
 
     const item: CartItem = {
       id: product.id,

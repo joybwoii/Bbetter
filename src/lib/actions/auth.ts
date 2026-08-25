@@ -39,7 +39,7 @@ export async function registerUser(formData: FormData) {
     return { success: true, uid: userRecord.uid };
   } catch (error: unknown) {
     console.error('Registration error:', error);
-    if (error instanceof Error && 'code' in error && error.code === 'auth/email-already-exists') {
+    if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'auth/email-already-exists') {
       return { error: 'This email is already registered' };
     }
     return { error: error instanceof Error ? error.message : 'Failed to register' };
@@ -48,15 +48,16 @@ export async function registerUser(formData: FormData) {
 
 export async function loginUser(idToken: string) {
   const cookieStore = await cookies();
-  const expiresIn = 60 * 60 * 24 * 5 * 1000; 
+  const expiresIn = 60 * 60 * 24 * 5 * 1000;
 
   try {
     const sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn });
     cookieStore.set('__session', sessionCookie, {
-      maxAge: expiresIn,
+      maxAge: expiresIn / 1000,
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
+      path: '/',
     });
     return { success: true };
   } catch (error) {
@@ -79,24 +80,31 @@ export async function verifyAdmin() {
     throw new Error('Unauthorized: No session token');
   }
 
+  let decodedClaims;
   try {
-    const decodedClaims = await adminAuth.verifySessionCookie(session, true);
-    const userDoc = await adminDb.collection('users').doc(decodedClaims.uid).get();
-    
-    if (!userDoc.exists) {
-      throw new Error('Unauthorized: User record not found');
-    }
-    
-    const userData = userDoc.data();
-    
-    return {
-      uid: decodedClaims.uid,
-      email: decodedClaims.email,
-      role: userData?.role
-    };
+    decodedClaims = await adminAuth.verifySessionCookie(session, true);
   } catch {
-    throw new Error('Unauthorized: Invalid session');
+    throw new Error('Unauthorized: Invalid or expired session');
   }
+
+  const userDoc = await adminDb.collection('users').doc(decodedClaims.uid).get();
+
+  if (!userDoc.exists) {
+    throw new Error('Unauthorized: User record not found');
+  }
+
+  const userData = userDoc.data();
+
+  // ENFORCE role check — only ADMIN role passes
+  if (userData?.role !== 'ADMIN') {
+    throw new Error('Forbidden: Admin access required');
+  }
+
+  return {
+    uid: decodedClaims.uid,
+    email: decodedClaims.email,
+    role: userData.role,
+  };
 }
 
 export async function verifyUser() {
@@ -113,7 +121,7 @@ export async function verifyUser() {
       uid: decodedClaims.uid,
       email: decodedClaims.email,
     };
-  } catch (error) {
+  } catch {
     throw new Error('Unauthorized: Invalid session');
   }
 }

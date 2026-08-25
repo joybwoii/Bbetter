@@ -3,6 +3,7 @@ import { getCategories } from '@/lib/actions/firestore';
 import styles from '../admin.module.css';
 import { createCategory } from '@/lib/actions/admin';
 import { revalidatePath } from 'next/cache';
+import CategoryActions from './CategoryActions';
 
 export default async function CategoriesPage() {
   const categories = await getCategories();
@@ -29,6 +30,7 @@ export default async function CategoriesPage() {
                 <th>Name</th>
                 <th>Slug (ID)</th>
                 <th>Description</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -36,7 +38,7 @@ export default async function CategoriesPage() {
                 <tr key={cat.id}>
                   <td style={{ fontWeight: 600 }}>{cat.name}</td>
                   <td style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{cat.id}</td>
-                  <td>{cat.description || '-'}</td>
+                  <CategoryActions category={cat} />
                 </tr>
               ))}
             </tbody>

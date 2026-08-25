@@ -9,70 +9,72 @@ import { Product, Order, UserProfile, Category } from '@/types';
 export async function getDashboardStats() {
   try {
     await verifyAdmin();
-    const productsSnap = await adminDb.collection('products').count().get();
+
+    // Fetch products for stats
+    const allProductsSnap = await adminDb.collection('products').get();
     const usersSnap = await adminDb.collection('users').count().get();
-    
-    // Fetch all and sort in memory to avoid any index issues
-    const allOrdersSnapTemp = await adminDb.collection('orders').get();
-    let finalOrders = allOrdersSnapTemp.docs.map(doc => {
+
+    // Calculate real low-stock count (stock <= 5 for active products)
+    let lowStockItems = 0;
+    allProductsSnap.docs.forEach(doc => {
       const data = doc.data();
-      return { 
-        id: doc.id, 
+      if (data.isActive !== false && typeof data.stock === 'number' && data.stock <= 5) {
+        lowStockItems++;
+      }
+    });
+
+    // Fetch all orders in one pass for all stats
+    const allOrdersSnap = await adminDb.collection('orders').get();
+    const allOrders = allOrdersSnap.docs.map(doc => {
+      const data = doc.data();
+      return {
+        id: doc.id,
         ...data,
-        createdAt: data.createdAt && typeof data.createdAt.toDate === 'function' 
-          ? data.createdAt.toDate().toISOString() 
-          : data.createdAt 
+        createdAt: data.createdAt && typeof data.createdAt.toDate === 'function'
+          ? data.createdAt.toDate().toISOString()
+          : data.createdAt
       } as Order;
     });
-    finalOrders.sort((a, b) => {
+
+    // Sort all orders by date desc
+    allOrders.sort((a, b) => {
       const timeA = new Date(a.createdAt || 0).getTime();
       const timeB = new Date(b.createdAt || 0).getTime();
       return timeB - timeA;
     });
-    
-    const recentUsersSnapTemp = await adminDb.collection('users').get();
-    let recentUsers = recentUsersSnapTemp.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserProfile));
+
+    let totalSales = 0;
+    let activeOrders = 0;
+
+    allOrders.forEach((order) => {
+      if (order.status?.toLowerCase() !== 'cancelled') {
+        totalSales += order.total || 0;
+      }
+      if (['Pending', 'Confirmed', 'Processing', 'Shipped'].includes(order.status || '')) {
+        activeOrders++;
+      }
+    });
+
+    const recentOrders = allOrders.slice(0, 5);
+
+    // Recent users
+    const allUsersSnap = await adminDb.collection('users').get();
+    let recentUsers = allUsersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserProfile));
     recentUsers.sort((a, b) => {
       const timeA = new Date(a.createdAt || 0).getTime();
       const timeB = new Date(b.createdAt || 0).getTime();
       return timeB - timeA;
     });
-
-    finalOrders = finalOrders.slice(0, 5);
     recentUsers = recentUsers.slice(0, 5);
-
-    const allOrdersSnap = await adminDb.collection('orders').get();
-    const allOrders = allOrdersSnap.docs.map(doc => {
-      const data = doc.data();
-      return { 
-        id: doc.id, 
-        ...data,
-        createdAt: data.createdAt && typeof data.createdAt.toDate === 'function' 
-          ? data.createdAt.toDate().toISOString() 
-          : data.createdAt 
-      } as Order;
-    });
-
-    let totalSales = 0;
-    let activeOrders = 0;
-    
-    allOrders.forEach((order) => {
-      if (order.status !== 'Cancelled') {
-        totalSales += order.total || 0;
-      }
-      if (['Pending', 'Processing', 'Shipped'].includes(order.status || '')) {
-        activeOrders++;
-      }
-    });
 
     return {
       totalSales,
       activeOrders,
       totalCustomers: usersSnap.data().count || 0,
-      totalProducts: productsSnap.data().count || 0,
-      lowStockItems: 3, 
-      recentOrders: finalOrders,
-      recentUsers: recentUsers,
+      totalProducts: allProductsSnap.size,
+      lowStockItems,
+      recentOrders,
+      recentUsers,
     };
   } catch (error) {
     console.error("getDashboardStats error:", error);
@@ -258,6 +260,36 @@ export async function createCategory(data: Partial<Category>) {
   } catch (error: unknown) {
     console.error('Error creating category:', error);
     return { error: error instanceof Error ? error.message : 'Failed to create category' };
+  }
+}
+
+export async function updateCategory(id: string, data: Partial<Category>) {
+  try {
+    await verifyAdmin();
+    await adminDb.collection('categories').doc(id).update(data);
+    revalidatePath('/', 'layout');
+    return { success: true };
+  } catch (error: unknown) {
+    console.error('Error updating category:', error);
+    return { error: error instanceof Error ? error.message : 'Failed to update category' };
+  }
+}
+
+export async function deleteCategory(id: string) {
+  try {
+    await verifyAdmin();
+    // Cannot delete if there are products in it
+    const productsSnap = await adminDb.collection('products').where('category', '==', id).get();
+    if (!productsSnap.empty) {
+      return { error: 'Cannot delete category that has products attached' };
+    }
+    
+    await adminDb.collection('categories').doc(id).delete();
+    revalidatePath('/', 'layout');
+    return { success: true };
+  } catch (error: unknown) {
+    console.error('Error deleting category:', error);
+    return { error: error instanceof Error ? error.message : 'Failed to delete category' };
   }
 }
 

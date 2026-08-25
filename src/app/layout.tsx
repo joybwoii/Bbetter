@@ -40,6 +40,7 @@ export const viewport: Viewport = {
 
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { ToastProvider } from "@/context/ToastContext";
 import { getCategories } from "@/lib/actions/firestore";
 
 export default async function RootLayout({
@@ -54,13 +55,15 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col font-sans antialiased text-foreground bg-background">
         <AuthProvider>
           <CartProvider>
-            <Header categories={categories} />
-            <CartDrawer />
-            <WhatsAppWidget />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
+            <ToastProvider>
+              <Header categories={categories} />
+              <CartDrawer />
+              <WhatsAppWidget />
+              <main className="flex-grow">
+                {children}
+              </main>
+              <Footer />
+            </ToastProvider>
           </CartProvider>
         </AuthProvider>
       </body>

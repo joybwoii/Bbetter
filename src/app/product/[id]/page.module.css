@@ -19,7 +19,7 @@
   width: 100%;
   aspect-ratio: 1;
   background-color: var(--surface);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   position: relative;
   display: flex;
@@ -77,9 +77,9 @@
 .badge {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background: linear-gradient(135deg, var(--accent) 0%, #b8972e 100%);
-  color: white;
-  border-radius: var(--radius-full);
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -117,7 +117,7 @@
 .price {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--foreground);
 }
 
 .mrp {
@@ -189,13 +189,13 @@
   color: var(--text-muted);
   padding: 1rem;
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   transition: all 0.3s ease;
 }
 
 .trustBadge:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--border);
   background: var(--background);
 }
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createProduct, updateProduct } from '@/lib/actions/admin';
 import styles from '../../admin.module.css';
+import { useToast } from '@/context/ToastContext';
 
 interface ProductFormProps {
   initialData?: any;
@@ -12,6 +13,7 @@ interface ProductFormProps {
 
 export default function ProductForm({ initialData, categories, isEdit = false }: ProductFormProps) {
   const router = useRouter();
+  const { success, error: showError } = useToast();
   const [loading, setLoading] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [imageSource, setImageSource] = useState<'upload' | 'url'>('upload');
@@ -31,9 +33,9 @@ export default function ProductForm({ initialData, categories, isEdit = false }:
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 1048576) { // 1MB limit
-        alert("The image size is too high, please upload an image under 1MB in size.");
-        e.target.value = ''; // Reset the input
+      if (file.size > 1048576) {
+        showError('Image is too large. Please upload an image under 1MB.');
+        e.target.value = '';
         return;
       }
 
@@ -86,7 +88,7 @@ export default function ProductForm({ initialData, categories, isEdit = false }:
     if (result && result.success) {
       setShowSuccessPopup(true);
     } else {
-      alert(result.error || 'Something went wrong');
+      showError(result?.error || 'Something went wrong. Please try again.');
     }
   };
 

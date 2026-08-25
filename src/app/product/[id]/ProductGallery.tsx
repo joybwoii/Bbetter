@@ -23,6 +23,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
           fill 
           style={{ objectFit: 'contain' }}
           priority
+          sizes="(max-width: 768px) 100vw, 50vw"
         />
       </div>
       <div className={styles.thumbnails}>
@@ -37,6 +38,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
               alt={`${name} thumbnail ${idx + 1}`} 
               fill 
               style={{ objectFit: 'cover' }} 
+              sizes="150px"
             />
           </div>
         ))}

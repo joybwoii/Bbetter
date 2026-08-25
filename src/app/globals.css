@@ -1,46 +1,46 @@
 
 :root {
-  /* Premium Core Colors - Sophisticated Light Theme */
+  /* Premium Core Colors - Monochrome Minimalist */
   --background: #ffffff;
-  --foreground: #0a0a0a;
-  --surface: #fafafa;
-  --surface-hover: #f5f5f5;
-  --border: #eaeaea;
+  --foreground: #000000;
+  --surface: #f9f9f9;
+  --surface-hover: #f1f1f1;
+  --border: #e5e5e5;
 
   /* Brand Colors */
   --primary: #000000;
-  --primary-hover: #222222;
+  --primary-hover: #333333;
   --primary-foreground: #ffffff;
-  --accent: #d4af37; /* Luxurious Gold */
+  --accent: #000000; /* Replaced gold with pure black for editorial look */
 
   /* Text variants */
-  --text-muted: #737373;
-  --text-accent: #d4af37;
+  --text-muted: #666666;
+  --text-accent: #000000;
 
   /* Utility Colors */
-  --success: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
+  --success: #000000;
+  --danger: #cc0000;
+  --warning: #cc0000;
 
-  /* Functional */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
-  --radius-full: 9999px;
+  /* Functional - Sharp corners for premium feel */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-full: 9999px; /* Only for pills/avatars */
   
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
-  --shadow-glow: 0 0 20px rgba(212, 175, 55, 0.3);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-glow: none;
 
-  /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.4);
+  /* Glassmorphism - disabled in favor of stark contrast */
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-border: rgba(229, 229, 229, 1);
 
   /* Animation */
-  --transition-fast: 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 400ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  --transition-normal: 500ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  --transition-slow: 800ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 * {
@@ -295,3 +295,16 @@ button {
   margin: 1rem auto 0;
   border: 1px solid var(--border);
 }
+
+/* Toast animation */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+

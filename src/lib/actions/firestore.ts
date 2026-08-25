@@ -8,7 +8,7 @@ export const getProducts = unstable_cache(
   async (category?: string): Promise<Product[]> => {
     try {
       const snapshot = await adminDb.collection('products').get();
-      
+
       if (snapshot.empty) {
         return [];
       }
@@ -40,20 +40,14 @@ export async function getProductById(id: string): Promise<Product | null> {
     const doc = await adminDb.collection('products').doc(id).get();
     if (doc.exists) {
       const productData = doc.data();
-      
-      const reviewsSnapshot = await adminDb.collection('products').doc(id).collection('reviews').orderBy('createdAt', 'desc').get();
-      const reviewsList = reviewsSnapshot.docs.map(reviewDoc => ({
-        id: reviewDoc.id,
-        ...reviewDoc.data()
-      }));
 
+      // Also check inline reviewsList stored on the product document
       return {
         id: doc.id,
         ...productData,
-        reviewsList
       } as Product;
     }
-    
+
     return null;
   } catch (error) {
     console.error("Firestore getProductById error:", error);
@@ -65,13 +59,13 @@ export const getCategories = unstable_cache(
   async (): Promise<Category[]> => {
     try {
       const snapshot = await adminDb.collection('categories').get();
-      
+
       if (snapshot.empty) {
         const defaultCategories = [
           { id: 'men', name: 'Men', description: 'Exclusive fragrances for Men' },
           { id: 'women', name: 'Women', description: 'Elegant perfumes for Women' }
         ];
-        
+
         const batch = adminDb.batch();
         defaultCategories.forEach(cat => {
           const ref = adminDb.collection('categories').doc(cat.id);
@@ -81,25 +75,17 @@ export const getCategories = unstable_cache(
           });
         });
         await batch.commit();
-        
+
         return defaultCategories as Category[];
       }
 
-      let categories = snapshot.docs.map(doc => ({
+      // Return ALL categories from Firestore — no hardcoded filter
+      const categories = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       })) as Category[];
 
-      categories = categories.filter(c => ['men', 'women'].includes(c.id.toLowerCase() || ''));
-
-      if (categories.length === 0) {
-        return [
-          { id: 'men', name: 'Men', description: 'Exclusive fragrances for Men' },
-          { id: 'women', name: 'Women', description: 'Elegant perfumes for Women' }
-        ] as Category[];
-      }
-
-      return categories;
+      return categories.sort((a, b) => a.name.localeCompare(b.name));
     } catch (error: unknown) {
       console.error("Firestore getCategories error:", error);
       return [
@@ -117,12 +103,14 @@ export async function getPublicOrderById(orderId: string, email: string): Promis
   try {
     const doc = await adminDb.collection('orders').doc(orderId).get();
     if (!doc.exists) return null;
-    
+
     const data = doc.data() as Partial<Order>;
-    if (data?.shipping?.email !== email) {
+    // Verify ownership by email (shipping.email OR userEmail)
+    const orderEmail = data?.shipping?.email || (data as any)?.userEmail || '';
+    if (orderEmail.toLowerCase() !== email.toLowerCase()) {
       return null;
     }
-    
+
     const order = {
       id: doc.id,
       ...data
@@ -132,8 +120,6 @@ export async function getPublicOrderById(orderId: string, email: string): Promis
       order.createdAt = (order.createdAt as any).toDate().toISOString();
     } else if (order.createdAt && (order.createdAt as any).seconds) {
       order.createdAt = new Date((order.createdAt as any).seconds * 1000).toISOString();
-    } else if ((order.createdAt as any) instanceof Date) {
-      order.createdAt = (order.createdAt as any).toISOString();
     }
 
     return order;
@@ -148,7 +134,7 @@ export async function getUserOrdersByEmail(email: string): Promise<Order[]> {
     const userEmailSnapshot = await adminDb.collection('orders')
       .where('userEmail', '==', email)
       .get();
-      
+
     const shippingEmailSnapshot = await adminDb.collection('orders')
       .where('shipping.email', '==', email)
       .get();

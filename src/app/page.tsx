@@ -24,11 +24,11 @@ export default async function Home() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <h1 className={`${styles.heroTitle} animate-slide-up`}>
-            Discover Your Signature Scent. <br />
-            <span>Live Beautifully.</span>
+            The New <br />
+            Standard.
           </h1>
           <p className={`${styles.heroSubtitle} animate-slide-up`} style={{ animationDelay: '100ms' }}>
-            Explore our exclusive collection of premium fragrances crafted for an unforgettable presence and lasting impression.
+            Elevate your presence with our signature collection.
           </p>
           <div className={`${styles.heroActions} animate-slide-up`} style={{ animationDelay: '200ms' }}>
             <Link href="#categories" className="btn btn-primary">
@@ -45,7 +45,7 @@ export default async function Home() {
             src="/hero_perfume_black.png"
             alt="Élégance Noir perfume"
             fill
-            style={{ objectFit: 'contain', objectPosition: 'center', filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.5))' }}
+            style={{ objectFit: 'contain', objectPosition: 'center' }}
             priority
             sizes="(max-width: 900px) 100vw, 50vw"
             className="animate-fade-in"
@@ -105,7 +105,7 @@ export default async function Home() {
                   />
                 )}
                 {product.tag && (
-                  <span style={{ position: 'absolute', top: '1rem', left: '1rem', background: 'var(--primary)', color: 'white', padding: '0.25rem 0.75rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 600, zIndex: 10 }}>
+                  <span style={{ position: 'absolute', top: '1rem', left: '1rem', background: 'var(--foreground)', color: 'var(--background)', padding: '0.25rem 0.5rem', fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', zIndex: 10 }}>
                     {product.tag}
                   </span>
                 )}
@@ -119,8 +119,8 @@ export default async function Home() {
                 </div>
                 <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className={styles.productPrice}>₹{product.price}</span>
-                  <button className="iconBtn" aria-label="Add to cart" style={{ backgroundColor: 'var(--surface-hover)', borderRadius: '50%', padding: '0.5rem' }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <button aria-label="View product" style={{ background: 'transparent', border: '1px solid var(--foreground)', padding: '0.5rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--foreground)" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                   </button>
                 </div>
               </div>

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { updateOrderStatus } from '@/lib/actions/admin';
 import styles from '../../admin.module.css';
+import { useToast } from '@/context/ToastContext';
 
 interface StatusUpdateFormProps {
   orderId: string;
@@ -11,6 +12,7 @@ interface StatusUpdateFormProps {
 export default function StatusUpdateForm({ orderId, currentStatus }: StatusUpdateFormProps) {
   const [status, setStatus] = useState(currentStatus);
   const [loading, setLoading] = useState(false);
+  const { success, error: showError } = useToast();
 
   const handleUpdate = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newStatus = e.target.value;
@@ -18,8 +20,10 @@ export default function StatusUpdateForm({ orderId, currentStatus }: StatusUpdat
     setLoading(true);
     const result = await updateOrderStatus(orderId, newStatus);
     setLoading(false);
-    if (!result.success) {
-      alert(result.error || 'Failed to update status');
+    if (result.success) {
+      success(`Order status updated to ${newStatus}`);
+    } else {
+      showError(result.error || 'Failed to update status');
       setStatus(currentStatus);
     }
   };

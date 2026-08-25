@@ -183,11 +183,18 @@ export default function MyOrdersPage() {
                 {/* Footer actions */}
                 <div style={{ display: 'flex', gap: '0.75rem', borderTop: '1px solid var(--border)', paddingTop: '1.25rem', flexWrap: 'wrap' }}>
                   <Link
-                    href={`/track-order?id=${order.id}`}
+                    href={`/my-orders/${order.id}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1.25rem', borderRadius: 'var(--radius-full)', border: '1px solid var(--foreground)', fontSize: '0.8rem', fontWeight: 600, color: 'var(--background)', backgroundColor: 'var(--foreground)', transition: 'all 200ms', textDecoration: 'none' }}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    View Details
+                  </Link>
+                  <Link
+                    href={`/track-order?id=${order.id}&email=${encodeURIComponent(order.shipping?.email || '')}`}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1.25rem', borderRadius: 'var(--radius-full)', border: '1px solid var(--border)', fontSize: '0.8rem', fontWeight: 500, color: 'var(--foreground)', backgroundColor: 'var(--surface-hover)', transition: 'all 200ms', textDecoration: 'none' }}
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    Track Order
+                    Track
                   </Link>
                   <div style={{ marginLeft: 'auto', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>

@@ -22,9 +22,6 @@ export default async function AdminOrdersPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 className={styles.pageTitle} style={{ marginBottom: 0 }}>Orders Management</h1>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className="btn btn-outline" style={{ padding: '0.5rem 1rem' }}>Export CSV</button>
-        </div>
       </div>
 
       <div className={styles.panelCard}>

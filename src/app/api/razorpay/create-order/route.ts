@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 
+export const maxDuration = 30;
+
 export async function POST(request: Request) {
   try {
     const { amount } = await request.json();

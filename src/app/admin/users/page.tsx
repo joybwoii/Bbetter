@@ -10,21 +10,15 @@ export default async function AdminUsersPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 className={styles.pageTitle} style={{ marginBottom: 0 }}>Users Management</h1>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className="btn btn-outline" style={{ padding: '0.5rem 1rem' }}>Export Users</button>
-        </div>
       </div>
 
       <div className={styles.panelCard}>
         <table className={styles.table}>
           <thead>
-            <tr>
               <th>User</th>
               <th>Email</th>
               <th>Joined Date</th>
               <th>Status</th>
-              <th style={{ textAlign: 'right' }}>Actions</th>
-            </tr>
           </thead>
           <tbody>
             {users.length > 0 ? users.map((user: any) => (
@@ -44,15 +38,10 @@ export default async function AdminUsersPage() {
                     Active
                   </span>
                 </td>
-                <td style={{ textAlign: 'right' }}>
-                  <button className="btn btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>
-                    View Profile
-                  </button>
-                </td>
               </tr>
             )) : (
               <tr>
-                <td colSpan={5}>
+                <td colSpan={4}>
                    <div className={styles.emptyState}>
                     <div className={styles.emptyIcon}>👥</div>
                     <h3>No users found</h3>

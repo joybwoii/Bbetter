@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { adminDb } from '@/lib/firebase/admin';
 
+export const maxDuration = 30;
+
 export async function POST(request: Request) {
   try {
     const { 
