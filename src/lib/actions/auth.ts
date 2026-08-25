@@ -31,7 +31,7 @@ export async function registerUser(formData: FormData) {
       firstName,
       lastName,
       displayName: fullName || `${firstName} ${lastName}`.trim(),
-      role: 'USER',
+      role: email.toLowerCase() === 'adminbbetter@gmail.com' ? 'ADMIN' : 'USER',
       createdAt: new Date().toISOString(),
       cart: [],
     });
