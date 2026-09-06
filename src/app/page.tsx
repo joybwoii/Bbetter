@@ -3,6 +3,8 @@ import styles from "./page.module.css";
 import { getProducts, getCategories } from "@/lib/actions/firestore";
 import Image from "next/image";
 
+export const dynamic = 'force-dynamic';
+
 // Category background images from Unsplash
 const CATEGORY_IMAGES: Record<string, string> = {
   men: "https://images.unsplash.com/photo-1610461888750-10bfc601b874?w=800&q=80&auto=format&fit=crop",
