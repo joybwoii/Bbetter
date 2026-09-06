@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { adminDb } from '@/lib/firebase/admin';
-import { adminAuth } from '@/lib/firebase/admin';
+import { adminDb, adminAuth } from '@/lib/firebase/admin';
 import { cookies } from 'next/headers';
 import { Order } from '@/types';
 
@@ -25,15 +24,16 @@ export async function GET() {
     const session = cookieStore.get('__session')?.value;
 
     if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized: No session' }, { status: 401 });
     }
 
-    // Verify session cookie
+    // Verify session cookie — use checkRevoked=false to avoid extra network call
     let decodedClaims;
     try {
-      decodedClaims = await adminAuth.verifySessionCookie(session, true);
-    } catch {
-      return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
+      decodedClaims = await adminAuth.verifySessionCookie(session, false);
+    } catch (authError: any) {
+      console.error('verifySessionCookie error:', authError?.message);
+      return NextResponse.json({ error: 'Invalid or expired session. Please log in again.' }, { status: 401 });
     }
 
     const userEmail = decodedClaims.email;
@@ -41,17 +41,11 @@ export async function GET() {
       return NextResponse.json({ error: 'No email on session' }, { status: 400 });
     }
 
-    // Query by userEmail field
-    const byUserEmailSnapshot = await adminDb
-      .collection('orders')
-      .where('userEmail', '==', userEmail)
-      .get();
-
-    // Query by shipping.email field
-    const byShippingEmailSnapshot = await adminDb
-      .collection('orders')
-      .where('shipping.email', '==', userEmail)
-      .get();
+    // Run both queries in parallel
+    const [byUserEmailSnapshot, byShippingEmailSnapshot] = await Promise.all([
+      adminDb.collection('orders').where('userEmail', '==', userEmail).get(),
+      adminDb.collection('orders').where('shipping.email', '==', userEmail).get(),
+    ]);
 
     const ordersMap = new Map<string, Order>();
 
@@ -74,6 +68,6 @@ export async function GET() {
     return NextResponse.json({ orders });
   } catch (error: any) {
     console.error('Error fetching user orders:', error);
-    return NextResponse.json({ error: `Internal Server Error: ${error.message}` }, { status: 500 });
+    return NextResponse.json({ error: `Failed to load orders: ${error.message}` }, { status: 500 });
   }
 }

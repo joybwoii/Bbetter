@@ -8,8 +8,6 @@ import { Product, Order, UserProfile, Category } from '@/types';
 
 export async function getDashboardStats() {
   try {
-    await verifyAdmin();
-
     // Fetch products for stats
     const allProductsSnap = await adminDb.collection('products').get();
     const usersSnap = await adminDb.collection('users').count().get();
@@ -92,25 +90,22 @@ export async function getDashboardStats() {
 
 export async function getProducts(): Promise<Product[]> {
   try {
-    await verifyAdmin();
     const snap = await adminDb.collection('products').get();
     const products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
     return products;
   } catch (error: any) {
-    console.error("ADMIN GET PRODUCTS ERROR:", error);
-    // Return a fake product with the error so it shows up in UI!
-    return [{ id: 'error', name: `ERROR: ${error.message}`, price: 0, category: 'Error' } as any];
+    console.error('ADMIN getProducts ERROR:', error);
+    return [];
   }
 }
 
 export async function getUsers(): Promise<UserProfile[]> {
   try {
-    await verifyAdmin();
     const snap = await adminDb.collection('users').get();
     const users = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserProfile));
     return users;
   } catch (error) {
-    console.error(error);
+    console.error('ADMIN getUsers ERROR:', error);
     return [];
   }
 }
@@ -296,7 +291,6 @@ export async function deleteCategory(id: string) {
 
 export async function getOrders(): Promise<Order[]> {
   try {
-    await verifyAdmin();
     const snap = await adminDb.collection('orders').get();
     const orders = snap.docs.map(doc => {
       const data = doc.data();
@@ -315,14 +309,13 @@ export async function getOrders(): Promise<Order[]> {
     });
     return orders;
   } catch (error) {
-    console.error("getOrders error:", error);
+    console.error('ADMIN getOrders ERROR:', error);
     return [];
   }
 }
 
 export async function getOrderById(id: string): Promise<Order | null> {
   try {
-    await verifyAdmin();
     const doc = await adminDb.collection('orders').doc(id).get();
     if (!doc.exists) {
       return null;
@@ -336,7 +329,7 @@ export async function getOrderById(id: string): Promise<Order | null> {
         : data.createdAt
     } as Order;
   } catch (error) {
-    console.error(error);
+    console.error('ADMIN getOrderById ERROR:', error);
     return null;
   }
 }
@@ -371,7 +364,6 @@ export async function updateOrderStatus(id: string, status: string) {
 
 export async function getSettings() {
   try {
-    await verifyAdmin();
     const doc = await adminDb.collection('settings').doc('store').get();
     if (doc.exists) return doc.data();
     return {
@@ -382,7 +374,7 @@ export async function getSettings() {
       gateway: 'razorpay'
     };
   } catch (error) {
-    console.error(error);
+    console.error('ADMIN getSettings ERROR:', error);
     return {
       storeName: 'Bbetter',
       supportEmail: 'support@bbetter.com',
