@@ -96,9 +96,10 @@ export async function getProducts(): Promise<Product[]> {
     const snap = await adminDb.collection('products').get();
     const products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
     return products;
-  } catch (error) {
-    console.error(error);
-    return [];
+  } catch (error: any) {
+    console.error("ADMIN GET PRODUCTS ERROR:", error);
+    // Return a fake product with the error so it shows up in UI!
+    return [{ id: 'error', name: `ERROR: ${error.message}`, price: 0, category: 'Error' } as any];
   }
 }
 

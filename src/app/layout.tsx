@@ -41,14 +41,13 @@ export const viewport: Viewport = {
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { ToastProvider } from "@/context/ToastContext";
-import { getCategories } from "@/lib/actions/firestore";
+import { ToastProvider } from "@/context/ToastContext";
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const categories = await getCategories();
   
   return (
     <html lang="en" className={`${inter.variable}`}>
@@ -56,7 +55,7 @@ export default async function RootLayout({
         <AuthProvider>
           <CartProvider>
             <ToastProvider>
-              <Header categories={categories} />
+              <Header />
               <CartDrawer />
               <WhatsAppWidget />
               <main className="flex-grow">

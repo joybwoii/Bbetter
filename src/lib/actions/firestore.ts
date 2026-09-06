@@ -31,7 +31,7 @@ export const getProducts = unstable_cache(
     }
   },
   ['products'],
-  { revalidate: 60, tags: ['products'] }
+  { revalidate: 86400, tags: ['products'] }
 );
 
 
@@ -95,7 +95,7 @@ export const getCategories = unstable_cache(
     }
   },
   ['categories'],
-  { revalidate: 300, tags: ['categories'] }
+  { revalidate: 86400, tags: ['categories'] }
 );
 
 

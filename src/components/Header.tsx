@@ -10,7 +10,7 @@ import { signOut } from 'firebase/auth';
 import { logoutUser } from '@/lib/actions/auth';
 import { Category } from '@/types';
 
-export default function Header({ categories = [] }: { categories?: Category[] }) {
+export default function Header() {
   const { cartCount, setIsCartOpen } = useCart();
   const { user, loading, isAdmin } = useAuth();
   const router = useRouter();
@@ -73,17 +73,10 @@ export default function Header({ categories = [] }: { categories?: Category[] })
           </div>
 
           <div className={styles.links}>
-            {categories.map((category) => (
-              <div key={category.id}>
-                {navLink(`/category/${category.id}`, category.name)}
-              </div>
-            ))}
-            {categories.length === 0 && (
-              <>
-                {navLink('/category/men', 'Men')}
-                {navLink('/category/women', 'Women')}
-              </>
-            )}
+            {navLink('/category/mens-fragrances', 'Men')}
+            {navLink('/category/womens-fragrances', 'Women')}
+            {navLink('/category/unisex', 'Unisex')}
+            {navLink('/category/gift-sets', 'Gift Sets')}
           </div>
 
           <div className={styles.actions}>
@@ -171,17 +164,10 @@ export default function Header({ categories = [] }: { categories?: Category[] })
               </button>
             </div>
             <div className={styles.mobileDrawerLinks}>
-              {categories.map((category) => (
-                <div key={category.id} onClick={() => setIsMobileMenuOpen(false)}>
-                  {navLink(`/category/${category.id}`, category.name)}
-                </div>
-              ))}
-              {categories.length === 0 && (
-                <>
-                  <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/men', 'Men')}</div>
-                  <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/women', 'Women')}</div>
-                </>
-              )}
+              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/mens-fragrances', 'Men')}</div>
+              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/womens-fragrances', 'Women')}</div>
+              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/unisex', 'Unisex')}</div>
+              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/gift-sets', 'Gift Sets')}</div>
             </div>
           </div>
         </div>
