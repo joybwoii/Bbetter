@@ -41,7 +41,6 @@ export const viewport: Viewport = {
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { ToastProvider } from "@/context/ToastContext";
-import { ToastProvider } from "@/context/ToastContext";
 
 export default async function RootLayout({
   children,

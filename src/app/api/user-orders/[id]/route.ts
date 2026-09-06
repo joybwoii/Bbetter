@@ -39,7 +39,7 @@ export async function GET(
 
     let decodedClaims;
     try {
-      decodedClaims = await adminAuth.verifySessionCookie(session, true);
+      decodedClaims = await adminAuth.verifySessionCookie(session, false);
     } catch {
       return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
     }

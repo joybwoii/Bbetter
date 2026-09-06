@@ -73,10 +73,8 @@ export default function Header() {
           </div>
 
           <div className={styles.links}>
-            {navLink('/category/mens-fragrances', 'Men')}
-            {navLink('/category/womens-fragrances', 'Women')}
-            {navLink('/category/unisex', 'Unisex')}
-            {navLink('/category/gift-sets', 'Gift Sets')}
+            {navLink('/category/men', 'Men')}
+            {navLink('/category/women', 'Women')}
           </div>
 
           <div className={styles.actions}>
@@ -164,10 +162,8 @@ export default function Header() {
               </button>
             </div>
             <div className={styles.mobileDrawerLinks}>
-              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/mens-fragrances', 'Men')}</div>
-              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/womens-fragrances', 'Women')}</div>
-              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/unisex', 'Unisex')}</div>
-              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/gift-sets', 'Gift Sets')}</div>
+              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/men', 'Men')}</div>
+              <div onClick={() => setIsMobileMenuOpen(false)}>{navLink('/category/women', 'Women')}</div>
             </div>
           </div>
         </div>
