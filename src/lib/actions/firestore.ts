@@ -1,38 +1,33 @@
 'use server';
 import { adminDb } from '../firebase/admin';
 import { Product, Category, Order } from '@/types';
-import { unstable_cache } from 'next/cache';
 
 
-export const getProducts = unstable_cache(
-  async (category?: string): Promise<Product[]> => {
-    try {
-      const snapshot = await adminDb.collection('products').get();
+export async function getProducts(category?: string): Promise<Product[]> {
+  try {
+    const snapshot = await adminDb.collection('products').get();
 
-      if (snapshot.empty) {
-        return [];
-      }
-
-      let products = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as Product[];
-
-      products = products.filter(p => p.isActive !== false);
-
-      if (category) {
-        products = products.filter(p => p.category === category);
-      }
-
-      return products;
-    } catch (error) {
-      console.error("Firestore getProducts error:", error);
+    if (snapshot.empty) {
       return [];
     }
-  },
-  ['products'],
-  { revalidate: 86400, tags: ['products'] }
-);
+
+    let products = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as Product[];
+
+    products = products.filter(p => p.isActive !== false);
+
+    if (category) {
+      products = products.filter(p => p.category === category);
+    }
+
+    return products;
+  } catch (error) {
+    console.error("Firestore getProducts error:", error);
+    return [];
+  }
+}
 
 
 export async function getProductById(id: string): Promise<Product | null> {
@@ -55,48 +50,44 @@ export async function getProductById(id: string): Promise<Product | null> {
   }
 }
 
-export const getCategories = unstable_cache(
-  async (): Promise<Category[]> => {
-    try {
-      const snapshot = await adminDb.collection('categories').get();
+export async function getCategories(): Promise<Category[]> {
+  try {
+    const snapshot = await adminDb.collection('categories').get();
 
-      if (snapshot.empty) {
-        const defaultCategories = [
-          { id: 'men', name: 'Men', description: 'Exclusive fragrances for Men' },
-          { id: 'women', name: 'Women', description: 'Elegant perfumes for Women' }
-        ];
-
-        const batch = adminDb.batch();
-        defaultCategories.forEach(cat => {
-          const ref = adminDb.collection('categories').doc(cat.id);
-          batch.set(ref, {
-            ...cat,
-            createdAt: new Date().toISOString()
-          });
-        });
-        await batch.commit();
-
-        return defaultCategories as Category[];
-      }
-
-      // Return ALL categories from Firestore — no hardcoded filter
-      const categories = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as Category[];
-
-      return categories.sort((a, b) => a.name.localeCompare(b.name));
-    } catch (error: unknown) {
-      console.error("Firestore getCategories error:", error);
-      return [
+    if (snapshot.empty) {
+      const defaultCategories = [
         { id: 'men', name: 'Men', description: 'Exclusive fragrances for Men' },
         { id: 'women', name: 'Women', description: 'Elegant perfumes for Women' }
-      ] as Category[];
+      ];
+
+      const batch = adminDb.batch();
+      defaultCategories.forEach(cat => {
+        const ref = adminDb.collection('categories').doc(cat.id);
+        batch.set(ref, {
+          ...cat,
+          createdAt: new Date().toISOString()
+        });
+      });
+      await batch.commit();
+
+      return defaultCategories as Category[];
     }
-  },
-  ['categories'],
-  { revalidate: 86400, tags: ['categories'] }
-);
+
+    // Return ALL categories from Firestore — no hardcoded filter
+    const categories = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as Category[];
+
+    return categories.sort((a, b) => a.name.localeCompare(b.name));
+  } catch (error: unknown) {
+    console.error("Firestore getCategories error:", error);
+    return [
+      { id: 'men', name: 'Men', description: 'Exclusive fragrances for Men' },
+      { id: 'women', name: 'Women', description: 'Elegant perfumes for Women' }
+    ] as Category[];
+  }
+}
 
 
 export async function getPublicOrderById(orderId: string, email: string): Promise<Order | null> {
@@ -131,13 +122,10 @@ export async function getPublicOrderById(orderId: string, email: string): Promis
 
 export async function getUserOrdersByEmail(email: string): Promise<Order[]> {
   try {
-    const userEmailSnapshot = await adminDb.collection('orders')
-      .where('userEmail', '==', email)
-      .get();
-
-    const shippingEmailSnapshot = await adminDb.collection('orders')
-      .where('shipping.email', '==', email)
-      .get();
+    const [userEmailSnapshot, shippingEmailSnapshot] = await Promise.all([
+      adminDb.collection('orders').where('userEmail', '==', email).get(),
+      adminDb.collection('orders').where('shipping.email', '==', email).get(),
+    ]);
 
     const ordersMap = new Map<string, Order>();
 

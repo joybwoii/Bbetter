@@ -49,7 +49,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
         </div>
         
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className="btn btn-outline">Print Packing Slip</button>
+          <button className="btn btn-outline" onClick={undefined} type="button" aria-label="Print packing slip (coming soon)" style={{ opacity: 0.6, cursor: 'not-allowed' }}>Print Packing Slip</button>
         </div>
       </div>
 
@@ -80,13 +80,20 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             
             <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span color="var(--text-muted)">Subtotal</span>
+                {/* Fixed: use style prop instead of invalid color attribute */}
+                <span style={{ color: 'var(--text-muted)' }}>Subtotal</span>
                 <span>₹{order.total?.toLocaleString()}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span color="var(--text-muted)">Shipping</span>
+                <span style={{ color: 'var(--text-muted)' }}>Shipping</span>
                 <span style={{ color: 'var(--success)' }}>Free</span>
               </div>
+              {order.discount && order.discount > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ color: 'var(--success)' }}>Discount</span>
+                  <span style={{ color: 'var(--success)' }}>-₹{order.discount?.toLocaleString()}</span>
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', fontWeight: 700, fontSize: '1.125rem' }}>
                 <span>Total</span>
                 <span>₹{order.total?.toLocaleString()}</span>
@@ -100,8 +107,16 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
               <div>
                 <div style={{ fontWeight: 500 }}>{order.paymentMethod || 'Cash on Delivery (COD)'}</div>
                 <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Status: {order.paymentStatus || 'Pending'}</div>
+                {order.razorpayPaymentId && (
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem', fontFamily: 'monospace' }}>
+                    Txn: {order.razorpayPaymentId}
+                  </div>
+                )}
               </div>
-              <span className={styles.badge} style={{ background: 'rgba(234,179,8,0.2)', color: '#ca8a04' }}>
+              <span className={styles.badge} style={{ 
+                background: order.paymentStatus === 'Paid' ? 'rgba(34,197,94,0.2)' : 'rgba(234,179,8,0.2)', 
+                color: order.paymentStatus === 'Paid' ? 'var(--success)' : '#ca8a04' 
+              }}>
                 {order.paymentStatus || 'Awaiting Payment'}
               </span>
             </div>

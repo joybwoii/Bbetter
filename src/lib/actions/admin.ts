@@ -8,9 +8,12 @@ import { Product, Order, UserProfile, Category } from '@/types';
 
 export async function getDashboardStats() {
   try {
-    // Fetch products for stats
-    const allProductsSnap = await adminDb.collection('products').get();
-    const usersSnap = await adminDb.collection('users').count().get();
+    // Fetch products and orders in parallel
+    const [allProductsSnap, allOrdersSnap, allUsersSnap] = await Promise.all([
+      adminDb.collection('products').get(),
+      adminDb.collection('orders').get(),
+      adminDb.collection('users').get(),
+    ]);
 
     // Calculate real low-stock count (stock <= 5 for active products)
     let lowStockItems = 0;
@@ -21,8 +24,7 @@ export async function getDashboardStats() {
       }
     });
 
-    // Fetch all orders in one pass for all stats
-    const allOrdersSnap = await adminDb.collection('orders').get();
+    // Process orders
     const allOrders = allOrdersSnap.docs.map(doc => {
       const data = doc.data();
       return {
@@ -45,18 +47,18 @@ export async function getDashboardStats() {
     let activeOrders = 0;
 
     allOrders.forEach((order) => {
-      if (order.status?.toLowerCase() !== 'cancelled') {
+      const normalizedStatus = (order.status || '').toUpperCase();
+      if (normalizedStatus !== 'CANCELLED') {
         totalSales += order.total || 0;
       }
-      if (['Pending', 'Confirmed', 'Processing', 'Shipped'].includes(order.status || '')) {
+      if (['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED'].includes(normalizedStatus)) {
         activeOrders++;
       }
     });
 
     const recentOrders = allOrders.slice(0, 5);
 
-    // Recent users
-    const allUsersSnap = await adminDb.collection('users').get();
+    // Recent users — derived from the single users fetch
     let recentUsers = allUsersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserProfile));
     recentUsers.sort((a, b) => {
       const timeA = new Date(a.createdAt || 0).getTime();
@@ -68,7 +70,7 @@ export async function getDashboardStats() {
     return {
       totalSales,
       activeOrders,
-      totalCustomers: usersSnap.data().count || 0,
+      totalCustomers: allUsersSnap.size,
       totalProducts: allProductsSnap.size,
       lowStockItems,
       recentOrders,

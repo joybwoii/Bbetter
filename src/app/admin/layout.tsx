@@ -28,9 +28,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // Don't render children if not user
+  // Redirect unauthenticated users — SSR guard prevents flash
   if (!user) {
     return null;
+  }
+
+  // Block non-admins from accessing admin panel
+  if (!isAdmin) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', maxWidth: '400px', padding: '2rem' }}>
+          <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>🔒</div>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.75rem' }}>Access Denied</h1>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', lineHeight: 1.6 }}>
+            You do not have administrator privileges to access this area.
+          </p>
+          <Link href="/" className="btn btn-primary">Go to Homepage</Link>
+        </div>
+      </div>
+    );
   }
 
   const navItems = [
@@ -38,6 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: 'Orders', path: '/admin/orders' },
     { name: 'Products', path: '/admin/products' },
     { name: 'Categories', path: '/admin/categories' },
+    { name: 'Coupons', path: '/admin/coupons' },
     { name: 'Users', path: '/admin/users' },
     { name: 'Settings', path: '/admin/settings' },
   ];

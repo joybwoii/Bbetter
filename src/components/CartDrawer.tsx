@@ -6,7 +6,7 @@ import { useCart } from "@/context/CartContext";
 import styles from "./CartDrawer.module.css";
 
 export default function CartDrawer() {
-  const { cart, removeFromCart, updateQuantity, cartTotal, isCartOpen, setIsCartOpen } = useCart();
+  const { cart, cartCount, removeFromCart, updateQuantity, cartTotal, isCartOpen, setIsCartOpen } = useCart();
   const router = useRouter();
   const drawerRef = useRef<HTMLDivElement>(null);
 
@@ -41,7 +41,7 @@ export default function CartDrawer() {
     <div className={styles.overlay}>
       <div className={styles.drawer} ref={drawerRef}>
         <div className={styles.header}>
-          <h2>Your Cart ({cart.length})</h2>
+          <h2>Your Cart ({cartCount})</h2>
           <button className={styles.closeBtn} onClick={() => setIsCartOpen(false)} aria-label="Close cart">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>

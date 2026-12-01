@@ -116,11 +116,11 @@ export default async function Home() {
                 <h3 className={styles.productTitle}>{product.name}</h3>
                 <div className={styles.productRating}>
                   <span>★</span>
-                  <span>{product.rating}</span>
-                  <span className={styles.productReviews}>({product.reviews})</span>
+                  <span>{product.rating || '5.0'}</span>
+                  <span className={styles.productReviews}>({product.reviews ?? (product.reviewsList?.length || 0)})</span>
                 </div>
                 <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className={styles.productPrice}>₹{product.price}</span>
+                  <span className={styles.productPrice}>₹{product.price.toLocaleString('en-IN')}</span>
                   <button aria-label="View product" style={{ background: 'transparent', border: '1px solid var(--foreground)', padding: '0.5rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--foreground)" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                   </button>

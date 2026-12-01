@@ -7,6 +7,11 @@ import ProductFilter from '@/components/ProductFilter';
 
 export const dynamic = 'force-dynamic';
 
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  return categories.map((c) => ({ id: c.id }));
+}
+
 export default async function CategoryPage({ 
   params,
   searchParams,
@@ -73,8 +78,8 @@ export default async function CategoryPage({
                 <h3 className={styles.productTitle}>{product.name}</h3>
                 <div className={styles.productRating}>
                   <span>★</span>
-                  <span>{product.rating || '4.5'}</span>
-                  <span className={styles.productReviews}>({product.reviews || '0'})</span>
+                  <span>{product.rating || '5.0'}</span>
+                  <span className={styles.productReviews}>({product.reviews ?? (product.reviewsList?.length || 0)})</span>
                 </div>
                 <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className={styles.productPrice}>₹{product.price.toLocaleString('en-IN')}</span>

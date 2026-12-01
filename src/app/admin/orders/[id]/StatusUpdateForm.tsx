@@ -10,7 +10,8 @@ interface StatusUpdateFormProps {
 }
 
 export default function StatusUpdateForm({ orderId, currentStatus }: StatusUpdateFormProps) {
-  const [status, setStatus] = useState(currentStatus);
+  const normalizedInitial = (currentStatus || 'PENDING').toUpperCase();
+  const [status, setStatus] = useState(normalizedInitial);
   const [loading, setLoading] = useState(false);
   const { success, error: showError } = useToast();
 
@@ -24,7 +25,7 @@ export default function StatusUpdateForm({ orderId, currentStatus }: StatusUpdat
       success(`Order status updated to ${newStatus}`);
     } else {
       showError(result.error || 'Failed to update status');
-      setStatus(currentStatus);
+      setStatus(normalizedInitial);
     }
   };
 

@@ -1,10 +1,16 @@
 import styles from './page.module.css';
-import { getProductById } from '@/lib/actions/firestore';
+import { getProductById, getProducts } from '@/lib/actions/firestore';
 import { notFound } from 'next/navigation';
 import ProductActions from './ProductActions';
 import ProductGallery from './ProductGallery';
+import Image from 'next/image';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateStaticParams() {
+  const products = await getProducts();
+  return products.map((p) => ({ id: p.id }));
+}
 
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -59,7 +65,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               )}
             </div>
 
-            {product.stock && product.stock < 10 && (
+            {product.stock === 0 ? (
+              <div className={styles.urgencyBox} style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                <span>Currently Out of Stock</span>
+              </div>
+            ) : typeof product.stock === 'number' && product.stock < 10 && (
               <div className={styles.urgencyBox}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                 <span>Limited Stock! Only {product.stock} left.</span>
@@ -84,7 +95,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               name: product.name,
               price: price,
               image: product.image,
-              category: product.category
+              category: product.category,
+              stock: product.stock,
+              isCODEnabled: product.isCODEnabled,
+              isOnlinePaymentEnabled: product.isOnlinePaymentEnabled
             }} />
 
             <div className={styles.trustBadges}>
@@ -120,8 +134,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                       </div>
                       <p style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>{review.description}</p>
                       {review.image && (
-                        <div style={{ marginTop: '1rem' }}>
-                          <img src={review.image} alt="Review attachment" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px' }} />
+                        <div style={{ marginTop: '1rem', position: 'relative', width: '80px', height: '80px', borderRadius: '8px', overflow: 'hidden' }}>
+                          <Image src={review.image} alt="Review attachment" fill style={{ objectFit: 'cover' }} sizes="80px" />
                         </div>
                       )}
                     </div>

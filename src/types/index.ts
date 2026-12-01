@@ -25,6 +25,8 @@ export interface Product {
   tag?: string;
   stock?: number;
   isActive?: boolean;
+  isCODEnabled?: boolean;
+  isOnlinePaymentEnabled?: boolean;
   features?: string[];
   rating?: number;
   reviews?: number;
@@ -67,6 +69,9 @@ export interface Order {
   orderNumber: string;
   items: OrderItem[];
   shipping: OrderShipping;
+  subtotal?: number;
+  discount?: number;
+  couponCode?: string | null;
   total: number;
   status: 'Pending' | 'Confirmed' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   paymentMethod: 'COD' | 'ONLINE';

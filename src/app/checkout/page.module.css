@@ -1,8 +1,29 @@
 .checkoutContainer {
-  padding: 4rem 0;
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+.logoLink {
+  text-decoration: none;
+  color: var(--foreground);
+  display: inline-block;
+  margin-bottom: 1.5rem;
+}
+
+.formContainer {
+  flex: 1;
+}
+
+.shippingSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.paymentSection {
+  display: flex;
+  flex-direction: column;
 }
 
 .checkoutGrid {

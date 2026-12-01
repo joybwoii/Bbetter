@@ -1,0 +1,17 @@
+# Bbetter.shop robots.txt
+User-agent: *
+Allow: /
+
+# Block admin and internal routes from indexing
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+
+# Allow important customer-facing paths
+Allow: /
+Allow: /category/
+Allow: /product/
+Allow: /search/
+Allow: /track-order/
+
+Sitemap: https://bbetter.shop/sitemap.xml

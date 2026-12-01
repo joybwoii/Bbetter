@@ -1,5 +1,6 @@
 import { getDashboardStats } from '@/lib/actions/admin';
 import styles from './admin.module.css';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +44,9 @@ export default async function AdminDashboard() {
         <div className={styles.panelCard}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
             <h2 className={styles.panelTitle} style={{ marginBottom: 0 }}>Recent Orders</h2>
-            <button className="btn btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>View All</button>
+            <Link href="/admin/orders" className="btn btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem' }}>
+              View All
+            </Link>
           </div>
           <table className={styles.table}>
             <thead>
@@ -57,14 +60,18 @@ export default async function AdminDashboard() {
             <tbody>
               {stats.recentOrders.length > 0 ? stats.recentOrders.map((order: any) => (
                 <tr key={order.id}>
-                  <td>#{order.id.slice(0, 8).toUpperCase()}</td>
-                  <td>{order.customerName || 'Guest'}</td>
+                  <td>
+                    <Link href={`/admin/orders/${order.id}`} style={{ fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>
+                      #{order.id.slice(0, 8).toUpperCase()}
+                    </Link>
+                  </td>
+                  <td>{order.shipping?.firstName ? `${order.shipping.firstName} ${order.shipping.lastName}` : (order.customerName || 'Guest')}</td>
                   <td>
                     <span 
                       className={styles.badge} 
                       style={{ 
-                        background: order.status === 'DELIVERED' ? 'rgba(34,197,94,0.2)' : 'rgba(234,179,8,0.2)', 
-                        color: order.status === 'DELIVERED' ? 'var(--success)' : '#ca8a04' 
+                        background: order.status?.toUpperCase() === 'DELIVERED' ? 'rgba(34,197,94,0.2)' : 'rgba(234,179,8,0.2)', 
+                        color: order.status?.toUpperCase() === 'DELIVERED' ? 'var(--success)' : '#ca8a04' 
                       }}
                     >
                       {order.status}
@@ -84,9 +91,15 @@ export default async function AdminDashboard() {
         <div className={styles.panelCard}>
           <h2 className={styles.panelTitle}>Quick Actions</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <button className="btn btn-primary" style={{ width: '100%' }}>Add New Product</button>
-            <button className="btn btn-outline" style={{ width: '100%' }}>Create Discount Code</button>
-            <button className="btn btn-outline" style={{ width: '100%' }}>Update Stock Levels</button>
+            <Link href="/admin/products/new" className="btn btn-primary" style={{ width: '100%', textAlign: 'center' }}>
+              Add New Product
+            </Link>
+            <Link href="/admin/coupons" className="btn btn-outline" style={{ width: '100%', textAlign: 'center' }}>
+              Manage Coupons
+            </Link>
+            <Link href="/admin/products" className="btn btn-outline" style={{ width: '100%', textAlign: 'center' }}>
+              Update Stock Levels
+            </Link>
           </div>
           
           <h2 className={styles.panelTitle} style={{ marginTop: '2rem' }}>Recent Users</h2>

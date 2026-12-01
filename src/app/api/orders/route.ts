@@ -94,10 +94,45 @@ export async function POST(request: Request) {
       });
     }
 
+    // Server-side coupon validation (if coupon code provided)
+    let serverDiscount = 0;
+    let appliedCouponCode: string | null = null;
+
+    if (orderDetails.couponCode) {
+      const normalizedCode = String(orderDetails.couponCode).trim().toUpperCase();
+      const couponDoc = await adminDb.collection('coupons').doc(normalizedCode).get();
+
+      if (couponDoc.exists) {
+        const coupon = couponDoc.data()!;
+        const isValid =
+          coupon.isActive !== false &&
+          (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date()) &&
+          (!coupon.minOrderAmount || serverTotal >= coupon.minOrderAmount) &&
+          (coupon.usageLimit === undefined || coupon.usageLimit === null || (coupon.usedCount || 0) < coupon.usageLimit);
+
+        if (isValid) {
+          if (coupon.type === 'percentage') {
+            serverDiscount = Math.round((serverTotal * coupon.value) / 100);
+            if (coupon.maxDiscount) serverDiscount = Math.min(serverDiscount, coupon.maxDiscount);
+          } else if (coupon.type === 'fixed') {
+            serverDiscount = Math.min(coupon.value, serverTotal);
+          }
+          serverDiscount = Math.min(serverDiscount, serverTotal);
+          appliedCouponCode = normalizedCode;
+        }
+      }
+      // If coupon is invalid, we silently ignore it (don't block order) — discount is just 0
+    }
+
+    const finalTotal = Math.max(0, serverTotal - serverDiscount);
+
     const orderData = {
       items: validatedItems,
       shipping: orderDetails.shipping,
-      total: serverTotal, // Always use server-calculated total
+      subtotal: serverTotal,
+      discount: serverDiscount,
+      total: finalTotal, // Always use server-calculated total
+      couponCode: appliedCouponCode,
       paymentMethod: orderDetails.paymentMethod === 'COD' ? 'COD' : 'ONLINE',
       status: orderDetails.paymentMethod === 'COD' ? 'Confirmed' : 'Pending',
       paymentStatus: 'Pending',
@@ -109,6 +144,13 @@ export async function POST(request: Request) {
 
     // Save order to Firestore
     const orderRef = await adminDb.collection('orders').add(orderData);
+
+    // Increment coupon usage count (fire-and-forget)
+    if (appliedCouponCode) {
+      adminDb.collection('coupons').doc(appliedCouponCode).update({
+        usedCount: FieldValue.increment(1)
+      }).catch(err => console.error('Failed to increment coupon usage:', err));
+    }
 
     // Deduct stock for each item (fire-and-forget, don't block response)
     Promise.all(
@@ -132,7 +174,9 @@ export async function POST(request: Request) {
       success: true,
       orderId: orderRef.id,
       documentId: orderRef.id,
-      total: serverTotal,
+      subtotal: serverTotal,
+      discount: serverDiscount,
+      total: finalTotal,
     });
 
   } catch (error: unknown) {

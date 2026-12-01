@@ -12,7 +12,7 @@ import Script from 'next/script';
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart, isInitialized } = useCart();
   const { user } = useAuth();
-  const { error: showError } = useToast();
+  const { error: showError, success: showSuccess } = useToast();
   const [step, setStep] = useState(1);
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -20,8 +20,20 @@ export default function CheckoutPage() {
   const [placedOrderId, setPlacedOrderId] = useState('');
   const hasPlacedOrder = React.useRef(false);
 
+  // Coupon state
+  const [couponInput, setCouponInput] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountAmount: number;
+    description: string;
+  } | null>(null);
+
+  const discountedTotal = appliedCoupon
+    ? Math.max(0, cartTotal - appliedCoupon.discountAmount)
+    : cartTotal;
+
   // Calculate available payment methods based on cart items
-  // Default to true, but if ANY item in cart has the flag set to false explicitly, disable it.
   const isCODAllowed = cart.length > 0 && cart.every(item => item.isCODEnabled !== false);
   const isOnlineAllowed = cart.length > 0 && cart.every(item => item.isOnlinePaymentEnabled !== false);
 
@@ -51,16 +63,83 @@ export default function CheckoutPage() {
   }, [user]);
 
   useEffect(() => {
+    if (!isInitialized) return;
     if (cart.length === 0 && !orderSuccess && !hasPlacedOrder.current) {
       router.replace('/cart');
+      return;
     }
-  }, [cart, router, orderSuccess]);
+    if (cart.length > 0 && !formData.paymentMethod) {
+      setFormData(prev => ({
+        ...prev,
+        paymentMethod: isCODAllowed ? 'cod' : (isOnlineAllowed ? 'online' : '')
+      }));
+    }
+  }, [cart, isInitialized, isCODAllowed, isOnlineAllowed, formData.paymentMethod, router, orderSuccess]);
 
-  const handlePayment = async () => {
-    // Validate Mobile Number
+  // Validate step 1 fields before proceeding
+  const handleContinueToPayment = () => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email || !emailRegex.test(formData.email)) {
+      showError('Please enter a valid email address.');
+      return;
+    }
+    if (!formData.firstName.trim()) { showError('First name is required.'); return; }
+    if (!formData.lastName.trim()) { showError('Last name is required.'); return; }
+    if (!formData.address.trim()) { showError('Address is required.'); return; }
+    if (!formData.city.trim()) { showError('City is required.'); return; }
+    if (!formData.state.trim()) { showError('State is required.'); return; }
+    if (!formData.pinCode.trim() || !/^\d{6}$/.test(formData.pinCode.trim())) {
+      showError('Please enter a valid 6-digit PIN code.');
+      return;
+    }
     const phoneRegex = /^[0-9]{10,}$/;
     if (!phoneRegex.test(formData.phone.replace(/[\s-]/g, ''))) {
       showError('Please enter a valid mobile number (at least 10 digits).');
+      return;
+    }
+    setStep(2);
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponInput.trim()) {
+      showError('Please enter a coupon code.');
+      return;
+    }
+    if (appliedCoupon) {
+      // Remove coupon
+      setAppliedCoupon(null);
+      setCouponInput('');
+      showSuccess('Coupon removed.');
+      return;
+    }
+    setCouponLoading(true);
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: couponInput.trim(), cartTotal }),
+      });
+      const data = await res.json();
+      if (data.error) {
+        showError(data.error);
+      } else {
+        setAppliedCoupon({
+          code: data.code,
+          discountAmount: data.discountAmount,
+          description: data.description,
+        });
+        showSuccess(`Coupon applied! You save ₹${data.discountAmount.toLocaleString('en-IN')}`);
+      }
+    } catch {
+      showError('Failed to validate coupon. Please try again.');
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handlePayment = async () => {
+    if (!formData.paymentMethod) {
+      showError('Please select a payment method.');
       return;
     }
 
@@ -74,7 +153,9 @@ export default function CheckoutPage() {
           orderDetails: {
             items: cart,
             shipping: formData,
-            total: cartTotal,
+            // NOTE: Backend recalculates total server-side — these values are validated
+            total: discountedTotal,
+            couponCode: appliedCoupon?.code || null,
             paymentMethod: formData.paymentMethod === 'cod' ? 'COD' : 'ONLINE',
             userEmail: user?.email || formData.email
           }
@@ -90,10 +171,13 @@ export default function CheckoutPage() {
       }
 
       if (formData.paymentMethod === 'online' && orderData.orderId) {
+        // Use server-confirmed total for Razorpay
+        const amountForPayment = orderData.total || discountedTotal;
+
         const rzpOrderRes = await fetch('/api/razorpay/create-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: cartTotal })
+          body: JSON.stringify({ amount: amountForPayment })
         });
         const rzpOrderData = await rzpOrderRes.json();
         
@@ -208,7 +292,7 @@ export default function CheckoutPage() {
                   type="email" 
                   name="email"
                   className="input" 
-                  placeholder="Email address" 
+                  placeholder="Email address *" 
                   style={{ marginBottom: '1rem' }} 
                   value={formData.email}
                   onChange={handleInputChange}
@@ -221,7 +305,7 @@ export default function CheckoutPage() {
                     type="text" 
                     name="firstName"
                     className="input" 
-                    placeholder="First Name" 
+                    placeholder="First Name *" 
                     value={formData.firstName}
                     onChange={handleInputChange}
                     required
@@ -230,7 +314,7 @@ export default function CheckoutPage() {
                     type="text" 
                     name="lastName"
                     className="input" 
-                    placeholder="Last Name" 
+                    placeholder="Last Name *" 
                     value={formData.lastName}
                     onChange={handleInputChange}
                     required
@@ -240,7 +324,7 @@ export default function CheckoutPage() {
                   type="text" 
                   name="address"
                   className={`input ${styles.fullWidth}`} 
-                  placeholder="Address (House No, Building, Street, Area)" 
+                  placeholder="Address (House No, Building, Street, Area) *" 
                   value={formData.address}
                   onChange={handleInputChange}
                   required
@@ -258,7 +342,7 @@ export default function CheckoutPage() {
                     type="text" 
                     name="city"
                     className="input" 
-                    placeholder="City" 
+                    placeholder="City *" 
                     value={formData.city}
                     onChange={handleInputChange}
                     required
@@ -267,7 +351,7 @@ export default function CheckoutPage() {
                     type="text" 
                     name="state"
                     className="input" 
-                    placeholder="State" 
+                    placeholder="State *" 
                     value={formData.state}
                     onChange={handleInputChange}
                     required
@@ -276,10 +360,12 @@ export default function CheckoutPage() {
                     type="text" 
                     name="pinCode"
                     className="input" 
-                    placeholder="PIN Code" 
+                    placeholder="PIN Code *" 
                     value={formData.pinCode}
                     onChange={handleInputChange}
                     required
+                    maxLength={6}
+                    pattern="[0-9]{6}"
                   />
                 </div>
                 <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.5rem', marginTop: '1rem' }}>
@@ -297,7 +383,7 @@ export default function CheckoutPage() {
 
                 <button 
                   className={`btn btn-primary ${styles.actionBtn}`} 
-                  onClick={() => setStep(2)}
+                  onClick={handleContinueToPayment}
                 >
                   Continue to Payment
                 </button>
@@ -387,7 +473,7 @@ export default function CheckoutPage() {
                   <button 
                     className={`btn btn-primary ${styles.payBtn}`}
                     onClick={handlePayment}
-                    disabled={isProcessing}
+                    disabled={isProcessing || (!isCODAllowed && !isOnlineAllowed)}
                   >
                     {isProcessing && <span className="spinner"></span>}
                     {isProcessing ? 'Processing...' : 'Place Order'}
@@ -420,16 +506,45 @@ export default function CheckoutPage() {
               ))}
             </div>
 
+            {/* Coupon Code Section — now functional */}
             <div className={styles.discountCode}>
-              <input type="text" className="input" placeholder="Discount code" />
-              <button className={`btn btn-outline ${styles.applyBtn}`}>Apply</button>
+              <input
+                type="text"
+                className="input"
+                placeholder="Discount code"
+                value={couponInput}
+                onChange={e => setCouponInput(e.target.value.toUpperCase())}
+                disabled={!!appliedCoupon || couponLoading}
+                onKeyDown={e => e.key === 'Enter' && handleApplyCoupon()}
+              />
+              <button
+                className={`btn btn-outline ${styles.applyBtn}`}
+                onClick={handleApplyCoupon}
+                disabled={couponLoading}
+              >
+                {couponLoading ? '...' : appliedCoupon ? 'Remove' : 'Apply'}
+              </button>
             </div>
+
+            {/* Show applied coupon feedback */}
+            {appliedCoupon && (
+              <div style={{ padding: '0.75rem 1rem', backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 'var(--radius-md)', marginBottom: '0.75rem', fontSize: '0.875rem', color: '#059669', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span>🎉 <strong>{appliedCoupon.code}</strong> applied</span>
+                <span style={{ fontWeight: 700 }}>-₹{appliedCoupon.discountAmount.toLocaleString('en-IN')}</span>
+              </div>
+            )}
 
             <div className={styles.totals}>
               <div className={styles.totalRow}>
                 <span className={styles.totalLabel}>Subtotal</span>
                 <span>₹{cartTotal.toLocaleString('en-IN')}</span>
               </div>
+              {appliedCoupon && (
+                <div className={styles.totalRow}>
+                  <span className={styles.totalLabel} style={{ color: 'var(--success)' }}>Discount</span>
+                  <span style={{ color: 'var(--success)', fontWeight: 600 }}>-₹{appliedCoupon.discountAmount.toLocaleString('en-IN')}</span>
+                </div>
+              )}
               <div className={styles.totalRow}>
                 <span className={styles.totalLabel}>Shipping</span>
                 <span>Free</span>
@@ -437,7 +552,7 @@ export default function CheckoutPage() {
               <div className={styles.totalDivider}></div>
               <div className={styles.totalRow} style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--foreground)' }}>
                 <span className={styles.totalLabel}>Total</span>
-                <span><span style={{ fontSize: '0.875rem', color: 'var(--text-muted)', fontWeight: 400, marginRight: '0.5rem'}}>INR</span>₹{cartTotal.toLocaleString('en-IN')}</span>
+                <span><span style={{ fontSize: '0.875rem', color: 'var(--text-muted)', fontWeight: 400, marginRight: '0.5rem'}}>INR</span>₹{discountedTotal.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -457,8 +572,6 @@ export default function CheckoutPage() {
           </div>
         </div>
       )}
-
-
 
       {orderSuccess && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--background)', animation: 'fadeIn 0.2s ease-out' }}>
@@ -484,4 +597,3 @@ export default function CheckoutPage() {
     </div>
   );
 }
-

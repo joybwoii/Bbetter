@@ -8,6 +8,7 @@ export interface CartItem {
   quantity: number;
   image?: string;
   category?: string;
+  stock?: number;
   isCODEnabled?: boolean;
   isOnlinePaymentEnabled?: boolean;
 }
@@ -58,12 +59,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = (item: CartItem) => {
     setCart(prevCart => {
       const existingItem = prevCart.find(i => i.id === item.id);
+      const maxStock = item.stock ?? existingItem?.stock;
       if (existingItem) {
+        const nextQty = maxStock !== undefined
+          ? Math.min(existingItem.quantity + item.quantity, maxStock)
+          : existingItem.quantity + item.quantity;
         return prevCart.map(i => 
-          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
+          i.id === item.id ? { ...i, ...item, quantity: Math.max(1, nextQty) } : i
         );
       }
-      return [...prevCart, item];
+      const initialQty = maxStock !== undefined ? Math.min(item.quantity, maxStock) : item.quantity;
+      if (initialQty < 1) return prevCart;
+      return [...prevCart, { ...item, quantity: initialQty }];
     });
     setIsCartOpen(true); // Open drawer automatically when item added
   };
@@ -78,7 +85,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
     setCart(prevCart => 
-      prevCart.map(item => item.id === id ? { ...item, quantity } : item)
+      prevCart.map(item => {
+        if (item.id !== id) return item;
+        const cappedQty = item.stock !== undefined ? Math.min(quantity, item.stock) : quantity;
+        return { ...item, quantity: Math.max(1, cappedQty) };
+      })
     );
   };
 

@@ -26,18 +26,23 @@ export default function ForgotPasswordPage() {
     }
 
     try {
-      if (!auth || typeof auth.onAuthStateChanged !== 'function') {
-        throw new Error('Authentication is not initialized properly.');
-      }
-      if (!auth) throw new Error('Auth is not initialized');
+      if (!auth) throw new Error('Authentication is not initialized properly.');
       await sendPasswordResetEmail(auth, email);
-      setSuccess('Password reset link sent! Please check your email.');
+      // Always show success — never reveal whether an email exists or not
+      setSuccess('If an account with this email exists, a password reset link has been sent. Please check your inbox.');
     } catch (err: any) {
       console.error(err);
-      if (err.code === 'auth/user-not-found') {
-        setError('No account found with this email address.');
+      // Map Firebase errors to generic messages — do NOT expose user-not-found
+      if (
+        err.code === 'auth/invalid-email'
+      ) {
+        setError('Please enter a valid email address.');
+      } else if (err.code === 'auth/too-many-requests') {
+        setError('Too many requests. Please wait a few minutes and try again.');
       } else {
-        setError(err.message || 'An unexpected error occurred. Please try again.');
+        // For all other errors (including user-not-found), show generic success message
+        // to prevent user enumeration
+        setSuccess('If an account with this email exists, a password reset link has been sent. Please check your inbox.');
       }
     } finally {
       setLoading(false);
