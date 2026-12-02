@@ -86,8 +86,9 @@ export default function Header() {
                 <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             </button>
-            <Link href="/" className={styles.brand}>
-              <span>Bbetter</span>
+            <Link href="/" className={styles.brand} style={{ gap: '0.45rem' }}>
+              <img src="/logo-mark.png" alt="Bbetter logo" width={26} height={26} style={{ objectFit: 'contain' }} />
+              <span style={{ textTransform: 'none', letterSpacing: '-0.04em' }}>Bbetter.</span>
             </Link>
           </div>
 

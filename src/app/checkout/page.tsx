@@ -56,10 +56,49 @@ export default function CheckoutPage() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const [savedAddresses, setSavedAddresses] = useState<Array<{
+    id: string;
+    label?: string;
+    firstName: string;
+    lastName: string;
+    address: string;
+    apartment?: string;
+    city: string;
+    state: string;
+    pinCode: string;
+    phone: string;
+    isDefault?: boolean;
+  }>>([]);
+
   useEffect(() => {
     if (user?.email && !formData.email) {
       setFormData(prev => ({ ...prev, email: user.email! }));
     }
+    if (!user) return;
+    fetch('/api/account', { credentials: 'include' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        const addrs = Array.isArray(data?.profile?.addresses) ? data.profile.addresses : [];
+        setSavedAddresses(addrs);
+        const def = addrs.find((a: { isDefault?: boolean }) => a.isDefault) || addrs[0];
+        if (def) {
+          setFormData(prev => {
+            if (prev.address) return prev;
+            return {
+              ...prev,
+              firstName: prev.firstName || def.firstName || '',
+              lastName: prev.lastName || def.lastName || '',
+              address: def.address || '',
+              apartment: def.apartment || '',
+              city: def.city || '',
+              state: def.state || '',
+              pinCode: def.pinCode || '',
+              phone: prev.phone || def.phone || '',
+            };
+          });
+        }
+      })
+      .catch(() => {});
   }, [user]);
 
   useEffect(() => {
@@ -278,7 +317,10 @@ export default function CheckoutPage() {
         <div className={styles.mainCol}>
           <div className={styles.header}>
             <Link href="/" className={styles.logoLink}>
-               <h2 style={{ fontWeight: 700, letterSpacing: '-0.025em' }}><span style={{ color: 'var(--primary)' }}>B</span>better</h2>
+               <h2 style={{ fontWeight: 800, letterSpacing: '-0.04em', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                 <img src="/logo-mark.png" alt="Bbetter logo" width={24} height={24} style={{ objectFit: 'contain' }} />
+                 <span>Bbetter.</span>
+               </h2>
             </Link>
             <div className={styles.steps}>
               <span className={`${styles.stepIndicator} ${step >= 1 ? styles.active : ''}`}>1. Shipping</span>
@@ -303,6 +345,33 @@ export default function CheckoutPage() {
                 />
                 
                 <h2 className={styles.sectionTitle} style={{ marginTop: '2rem' }}>Shipping Address</h2>
+                {savedAddresses.length > 0 && (
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+                    {savedAddresses.map(addr => (
+                      <button
+                        key={addr.id}
+                        type="button"
+                        onClick={() =>
+                          setFormData(prev => ({
+                            ...prev,
+                            firstName: addr.firstName,
+                            lastName: addr.lastName,
+                            address: addr.address,
+                            apartment: addr.apartment || '',
+                            city: addr.city,
+                            state: addr.state,
+                            pinCode: addr.pinCode,
+                            phone: addr.phone,
+                          }))
+                        }
+                        className="btn btn-outline"
+                        style={{ padding: '0.35rem 0.85rem', fontSize: '0.75rem' }}
+                      >
+                        Use {addr.label || 'Saved'}: {addr.city}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className={styles.formGrid}>
                   <input 
                     type="text" 
@@ -591,8 +660,11 @@ export default function CheckoutPage() {
               </div>
             )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <Link href="/my-orders" className="btn btn-primary" style={{ padding: '1rem' }}>View Order Details</Link>
-              <Link href="/" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Continue Shopping</Link>
+              {placedOrderId && (
+                <Link href={`/track-order?id=${encodeURIComponent(placedOrderId)}`} className="btn btn-primary" style={{ padding: '1rem' }}>Track Order</Link>
+              )}
+              <Link href="/my-orders" className="btn btn-outline" style={{ padding: '1rem' }}>View Order Details</Link>
+              <Link href="/shop" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Continue Shopping</Link>
             </div>
           </div>
         </div>

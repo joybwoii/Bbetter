@@ -1,0 +1,217 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3008 >>
+stream
+BT
+/F2 16 Tf
+1 0 0 1 54 760 Tm
+(BBETTER.SHOP - PROJECT HANDOVER & ARCHITECTURE) Tj
+/F1 10 Tf
+1 0 0 1 54 736 Tm
+(Generated: December 2, 2026 | Platform: Production E-Commerce Store) Tj
+/F2 12.5 Tf
+1 0 0 1 54 710 Tm
+(1. LIVE URLS & HOSTING) Tj
+/F1 10.5 Tf
+1 0 0 1 64 692 Tm
+(- Primary Storefront: https://bbetter.shop) Tj
+/F1 10.5 Tf
+1 0 0 1 64 676.5 Tm
+(- WWW Redirect \(301\): https://www.bbetter.shop -> https://bbetter.shop) Tj
+/F1 10.5 Tf
+1 0 0 1 64 661 Tm
+(- Shop All Catalogue: https://bbetter.shop/shop) Tj
+/F1 10.5 Tf
+1 0 0 1 64 645.5 Tm
+(- Wishlist & Account: https://bbetter.shop/wishlist | https://bbetter.shop/account) Tj
+/F1 10.5 Tf
+1 0 0 1 64 630 Tm
+(- Health Endpoint: https://bbetter.shop/api/health \(Firestore live check\)) Tj
+/F1 10.5 Tf
+1 0 0 1 64 614.5 Tm
+(- Sitemap & Robots: https://bbetter.shop/sitemap.xml | /robots.txt) Tj
+/F1 10.5 Tf
+1 0 0 1 64 599 Tm
+(- Hosting: Railway \(Port 8080, Railpack\) | DNS: Cloudflare \(apex DNS-only, www Proxied\)) Tj
+/F2 12.5 Tf
+1 0 0 1 54 573.5 Tm
+(2. ADMIN CREDENTIALS & ACCESS) Tj
+/F1 10.5 Tf
+1 0 0 1 64 555.5 Tm
+(- Admin Login URL: https://bbetter.shop/auth/login) Tj
+/F1 10.5 Tf
+1 0 0 1 64 540 Tm
+(- Admin Dashboard: https://bbetter.shop/admin) Tj
+/F2 10.5 Tf
+1 0 0 1 64 524.5 Tm
+(- Designated Admin Email: adminbbetter@gmail.com) Tj
+/F1 10.5 Tf
+1 0 0 1 64 509 Tm
+(- Password Management: Managed via Firebase Authentication \(never stored in code\).) Tj
+/F1 10.5 Tf
+1 0 0 1 64 493.5 Tm
+(  Use https://bbetter.shop/auth/forgot or Firebase Console -> Authentication to reset.) Tj
+/F1 10.5 Tf
+1 0 0 1 64 478 Tm
+(- Role Enforcement: verifyAdmin\(\) in src/lib/actions/auth.ts + AdminLayout guard.) Tj
+/F2 10.5 Tf
+1 0 0 1 64 462.5 Tm
+(- Admin Modules:) Tj
+/F1 10.5 Tf
+1 0 0 1 70 447 Tm
+(  * /admin \(Dashboard metrics, low-stock alerts, recent orders/users\)) Tj
+/F1 10.5 Tf
+1 0 0 1 70 431.5 Tm
+(  * /admin/products \(Create, Edit, Stock, Status, Single & Bulk Dummy Reviews\)) Tj
+/F1 10.5 Tf
+1 0 0 1 70 416 Tm
+(  * /admin/categories \(Category CRUD\)) Tj
+/F1 10.5 Tf
+1 0 0 1 70 400.5 Tm
+(  * /admin/orders \(Order list, details, status updates, Razorpay txn IDs\)) Tj
+/F1 10.5 Tf
+1 0 0 1 70 385 Tm
+(  * /admin/coupons \(Create, toggle active/inactive, usage limits, expiry\)) Tj
+/F1 10.5 Tf
+1 0 0 1 70 369.5 Tm
+(  * /admin/reviews \(Approve / reject customer-submitted reviews\)) Tj
+/F1 10.5 Tf
+1 0 0 1 70 354 Tm
+(  * /admin/users & /admin/settings) Tj
+/F2 12.5 Tf
+1 0 0 1 54 328.5 Tm
+(3. TECH STACK & ARCHITECTURE) Tj
+/F1 10.5 Tf
+1 0 0 1 64 310.5 Tm
+(- Framework: Next.js 16.2.4 \(App Router\) + React 19.2.4 + TypeScript) Tj
+/F1 10.5 Tf
+1 0 0 1 64 295 Tm
+(- Database & Auth: Firebase Firestore, Firebase Auth \(__session HttpOnly cookie\), Storage) Tj
+/F1 10.5 Tf
+1 0 0 1 64 279.5 Tm
+(- Payments: Razorpay \(Online UPI/Cards/Netbanking\) + Cash on Delivery \(COD\)) Tj
+/F1 10.5 Tf
+1 0 0 1 64 264 Tm
+(- Email: Nodemailer SMTP \(optional via EMAIL_USER / EMAIL_PASS\)) Tj
+/F1 10.5 Tf
+1 0 0 1 64 248.5 Tm
+(- Firebase Project ID: bbetter-4b36e) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 2671 >>
+stream
+BT
+/F2 12.5 Tf
+1 0 0 1 54 760 Tm
+(4. KEY FEATURES & SECURITY IMPLEMENTED) Tj
+/F1 10.5 Tf
+1 0 0 1 64 742 Tm
+(- Storefront & Catalogue: Homepage, /shop with search/category/price/rating/stock filters,) Tj
+/F1 10.5 Tf
+1 0 0 1 64 726.5 Tm
+(  sorting, and Load More pagination; mobile-friendly sticky purchase bar on product pages.) Tj
+/F1 10.5 Tf
+1 0 0 1 64 711 Tm
+(- Product Detail & Reviews: Touch-swipe gallery with zoom modal, quantity capped at stock,) Tj
+/F1 10.5 Tf
+1 0 0 1 64 695.5 Tm
+(  share/wishlist actions, verified-purchase check, moderation workflow, bulk dummy generator.) Tj
+/F1 10.5 Tf
+1 0 0 1 64 680 Tm
+(- Cart & Checkout: Integer paise monetary calculations, server-side price/stock/coupon) Tj
+/F1 10.5 Tf
+1 0 0 1 64 664.5 Tm
+(  validation \(/api/orders, /api/coupons/validate\), saved address auto-fill for logged-in users,) Tj
+/F1 10.5 Tf
+1 0 0 1 64 649 Tm
+(  authoritative Razorpay order amount lookup \(/api/razorpay/create-order & /verify\).) Tj
+/F1 10.5 Tf
+1 0 0 1 64 633.5 Tm
+(- Security Hardening: /api/debug & /api/promote locked to verifyAdmin\(\); security headers) Tj
+/F1 10.5 Tf
+1 0 0 1 64 618 Tm
+(  \(X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy\);) Tj
+/F1 10.5 Tf
+1 0 0 1 64 602.5 Tm
+(  poweredByHeader disabled; user-enumeration fixed on /auth/forgot.) Tj
+/F1 10.5 Tf
+1 0 0 1 64 587 Tm
+(- Support & Legal Pages: /faq, /shipping-returns, /contact, /terms, /privacy, /refund.) Tj
+/F2 12.5 Tf
+1 0 0 1 54 559.5 Tm
+(5. ENVIRONMENT VARIABLES \(RAILWAY\)) Tj
+/F1 10.5 Tf
+1 0 0 1 64 541.5 Tm
+(- Configured: NEXT_PUBLIC_FIREBASE_API_KEY, AUTH_DOMAIN, PROJECT_ID, STORAGE_BUCKET,) Tj
+/F1 10.5 Tf
+1 0 0 1 64 526 Tm
+(  MESSAGING_SENDER_ID, APP_ID, FIREBASE_SERVICE_ACCOUNT_KEY.) Tj
+/F2 10.5 Tf
+1 0 0 1 64 510.5 Tm
+(- Action Required Before Live Online Payments:) Tj
+/F1 10.5 Tf
+1 0 0 1 64 495 Tm
+(  Replace mock NEXT_PUBLIC_RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Railway Variables.) Tj
+/F2 10.5 Tf
+1 0 0 1 64 479.5 Tm
+(- Optional for Real Order Emails:) Tj
+/F1 10.5 Tf
+1 0 0 1 64 464 Tm
+(  Add EMAIL_USER and EMAIL_PASS \(Gmail App Password\) in Railway Variables.) Tj
+/F2 12.5 Tf
+1 0 0 1 54 436.5 Tm
+(6. DEPLOYMENT WORKFLOW) Tj
+/F1 10.5 Tf
+1 0 0 1 64 418.5 Tm
+(1. Commit & push changes to GitHub \(master branch\):) Tj
+/F1 10.5 Tf
+1 0 0 1 64 403 Tm
+(   git add -A && git commit -m "your message" && git push origin master) Tj
+/F1 10.5 Tf
+1 0 0 1 64 387.5 Tm
+(2. Deploy directly via Railway CLI \(if GitHub auto-deploy is disconnected\):) Tj
+/F1 10.5 Tf
+1 0 0 1 64 372 Tm
+(   railway up) Tj
+/F1 10.5 Tf
+1 0 0 1 64 356.5 Tm
+(3. Verify health check: https://bbetter.shop/api/health -> HTTP 200 {"status":"ok"}) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000003325 00000 n 
+0000003461 00000 n 
+0000006183 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+6319
+%%EOF

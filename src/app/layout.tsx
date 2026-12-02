@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://bbetter.shop",
   },
+  icons: {
+    icon: "/logo-mark.png",
+    apple: "/logo-mark.png",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -61,6 +65,7 @@ export default async function RootLayout({
     "@type": "Organization",
     name: "Bbetter",
     url: "https://bbetter.shop",
+    logo: "https://bbetter.shop/logo-mark.png",
   };
 
   return (

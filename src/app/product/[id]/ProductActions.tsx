@@ -161,6 +161,34 @@ export default function ProductActions({ product }: ProductActionsProps) {
           Share
         </button>
       </div>
+
+      {/* Mobile Sticky Quick-Buy Bar */}
+      <div className={styles.mobileStickyBar}>
+        <div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Total</div>
+          <div style={{ fontSize: '1.1rem', fontWeight: 800 }}>₹{(product.price * quantity).toLocaleString('en-IN')}</div>
+        </div>
+        <div style={{ display: 'flex', gap: '0.5rem', flex: 1, justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={handleAddToCart}
+            disabled={isAdding || isBuying || isOutOfStock}
+            style={{ padding: '0.65rem 1rem', fontSize: '0.78rem' }}
+          >
+            {isOutOfStock ? 'Unavailable' : 'Add to Cart'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleBuyNow}
+            disabled={isAdding || isBuying || isOutOfStock}
+            style={{ padding: '0.65rem 1.15rem', fontSize: '0.78rem' }}
+          >
+            {isOutOfStock ? 'Out of Stock' : 'Buy Now'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

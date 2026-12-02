@@ -494,3 +494,127 @@ export async function moderateReview(productId: string, reviewId: string, status
     return { error: error instanceof Error ? error.message : 'Failed to moderate review' };
   }
 }
+
+const SAMPLE_NAMES = [
+  'Aarav S.', 'Ananya M.', 'Rohan K.', 'Priya V.', 'Vikram R.',
+  'Sneha P.', 'Kabir N.', 'Meera T.', 'Aditya G.', 'Ishita D.',
+  'Siddharth B.', 'Neha J.', 'Karan M.', 'Divya C.', 'Arjun L.'
+];
+
+const SAMPLE_TITLES = [
+  'Long-lasting & pleasant',
+  'Great value for everyday wear',
+  'Fresh and clean fragrance',
+  'Nice packaging and scent',
+  'Impressive longevity',
+  'Perfect for daily office wear',
+  'Gift-worthy bottle & aroma',
+];
+
+const SAMPLE_DESCRIPTIONS = [
+  'The fragrance lasts well through the workday without feeling overpowering.',
+  'Clean, well-balanced scent and neat packaging. Happy with the purchase.',
+  'Bought this as a gift and the presentation as well as the scent were appreciated.',
+  'Starts fresh and settles into a warm, comfortable dry-down.',
+  'Good projection for the first few hours and stays subtle on clothes all day.',
+];
+
+export async function addBulkDummyReviews(productId: string, count: number, minRating = 4, maxRating = 5) {
+  try {
+    await verifyAdmin();
+    const safeCount = Math.min(25, Math.max(1, Math.floor(Number(count) || 1)));
+    const minR = Math.min(5, Math.max(1, Math.floor(Number(minRating) || 4)));
+    const maxR = Math.min(5, Math.max(minR, Math.floor(Number(maxRating) || 5)));
+
+    const docRef = adminDb.collection('products').doc(productId);
+    const doc = await docRef.get();
+    if (!doc.exists) {
+      return { error: 'Product not found' };
+    }
+
+    const data = doc.data() || {};
+    const existingList: Review[] = Array.isArray(data.reviewsList) ? data.reviewsList : [];
+    const generated: (Review & { isSample?: boolean })[] = [];
+
+    for (let i = 0; i < safeCount; i++) {
+      const rating = minR + Math.floor(Math.random() * (maxR - minR + 1));
+      const daysAgo = Math.floor(Math.random() * 45);
+      generated.push({
+        id: `sample_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+        productId,
+        customerName: `${SAMPLE_NAMES[(i + Math.floor(Math.random() * SAMPLE_NAMES.length)) % SAMPLE_NAMES.length]} (Sample)`,
+        title: SAMPLE_TITLES[i % SAMPLE_TITLES.length],
+        rating,
+        description: SAMPLE_DESCRIPTIONS[i % SAMPLE_DESCRIPTIONS.length],
+        status: 'approved',
+        verifiedPurchase: false,
+        isSample: true,
+        createdAt: new Date(Date.now() - daysAgo * 86400000).toISOString(),
+      });
+    }
+
+    const updatedList = [...existingList, ...generated];
+    const approvedReviews = updatedList.filter((r) => !r.status || r.status === 'approved');
+    const totalReviews = approvedReviews.length;
+    const avgRating = totalReviews > 0
+      ? approvedReviews.reduce((acc: number, curr: Review) => acc + Number(curr.rating || 0), 0) / totalReviews
+      : 0;
+
+    await docRef.update({
+      reviewsList: updatedList,
+      reviews: totalReviews,
+      rating: totalReviews > 0 ? Math.round(avgRating * 10) / 10 : 0,
+    });
+
+    revalidatePath('/');
+    revalidatePath('/shop');
+    if (data?.category) revalidatePath(`/category/${data.category}`);
+    revalidatePath(`/product/${productId}`);
+    revalidatePath('/admin/products');
+    revalidatePath('/admin/reviews');
+
+    return { success: true, added: safeCount };
+  } catch (error: unknown) {
+    console.error('Error generating bulk dummy reviews:', error);
+    return { error: error instanceof Error ? error.message : 'Failed to generate dummy reviews' };
+  }
+}
+
+export async function clearSampleReviews(productId: string) {
+  try {
+    await verifyAdmin();
+    const docRef = adminDb.collection('products').doc(productId);
+    const doc = await docRef.get();
+    if (!doc.exists) {
+      return { error: 'Product not found' };
+    }
+
+    const data = doc.data() || {};
+    const existingList = Array.isArray(data.reviewsList) ? data.reviewsList : [];
+    const filteredList = existingList.filter((r: Review & { isSample?: boolean }) => !r.isSample && !String(r.id || '').startsWith('sample_'));
+
+    const approvedReviews = filteredList.filter((r: Review) => !r.status || r.status === 'approved');
+    const totalReviews = approvedReviews.length;
+    const avgRating = totalReviews > 0
+      ? approvedReviews.reduce((acc: number, curr: Review) => acc + Number(curr.rating || 0), 0) / totalReviews
+      : 0;
+
+    await docRef.update({
+      reviewsList: filteredList,
+      reviews: totalReviews,
+      rating: totalReviews > 0 ? Math.round(avgRating * 10) / 10 : 0,
+    });
+
+    revalidatePath('/');
+    revalidatePath('/shop');
+    if (data?.category) revalidatePath(`/category/${data.category}`);
+    revalidatePath(`/product/${productId}`);
+    revalidatePath('/admin/products');
+    revalidatePath('/admin/reviews');
+
+    return { success: true };
+  } catch (error: unknown) {
+    console.error('Error clearing sample reviews:', error);
+    return { error: error instanceof Error ? error.message : 'Failed to clear sample reviews' };
+  }
+}

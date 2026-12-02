@@ -88,9 +88,9 @@
 }
 
 .title {
-  font-size: 2.5rem;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.025em;
 }
 
@@ -203,9 +203,38 @@
   color: var(--foreground);
 }
 
+.mobileStickyBar {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .productPage {
+    padding: 1.5rem 0 5.5rem;
+  }
   .grid {
     grid-template-columns: 1fr;
     gap: 2rem;
+  }
+  .infoSection {
+    position: static;
+  }
+  .trustBadges {
+    grid-template-columns: 1fr;
+  }
+  .mobileStickyBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    z-index: 45;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
   }
 }

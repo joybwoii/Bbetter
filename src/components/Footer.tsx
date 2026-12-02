@@ -38,8 +38,9 @@ export default function Footer() {
       <div className="container">
         <div className={styles.grid}>
           <div className={styles.brandInfo}>
-            <Link href="/" className={styles.brand}>
-              <span style={{ fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.05em', textTransform: 'uppercase' }}>Bbetter</span>
+            <Link href="/" className={styles.brand} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+              <img src="/logo-mark.png" alt="Bbetter logo" width={28} height={28} style={{ objectFit: 'contain' }} />
+              <span style={{ fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.04em' }}>Bbetter.</span>
             </Link>
             <p className={styles.description}>
               Curated luxury fragrances crafted for lasting presence. Authentic scents delivered across India.
