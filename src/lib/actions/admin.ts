@@ -4,7 +4,7 @@ import { adminDb, adminStorage } from '../firebase/admin';
 import { revalidatePath } from 'next/cache';
 import { verifyAdmin } from './auth';
 import { sendEmail, generateOrderStatusUpdateEmailHtml } from '../email';
-import { Product, Order, UserProfile, Category } from '@/types';
+import { Product, Order, UserProfile, Category, Review } from '@/types';
 
 export async function getDashboardStats() {
   try {
@@ -416,16 +416,24 @@ export async function addReviewToProduct(productId: string, reviewData: { rating
     
     const newReview = {
       id: Math.random().toString(36).substring(2, 9),
+      productId,
+      customerName: 'Store Admin',
+      title: 'Featured Review',
       rating: parseFloat(reviewData.rating),
       description: reviewData.description,
       image: reviewData.image || null,
+      status: 'approved',
+      verifiedPurchase: false,
       createdAt: new Date().toISOString()
     };
 
     reviewsList.push(newReview);
     
-    const totalReviews = reviewsList.length;
-    const avgRating = reviewsList.reduce((acc: number, curr: { rating: number }) => acc + curr.rating, 0) / totalReviews;
+    const approvedReviews = reviewsList.filter((r: { status?: string }) => !r.status || r.status === 'approved');
+    const totalReviews = approvedReviews.length;
+    const avgRating = totalReviews > 0
+      ? approvedReviews.reduce((acc: number, curr: { rating: number }) => acc + curr.rating, 0) / totalReviews
+      : 0;
 
     await docRef.update({
       reviewsList,
@@ -434,15 +442,55 @@ export async function addReviewToProduct(productId: string, reviewData: { rating
     });
 
     revalidatePath('/');
+    revalidatePath('/shop');
     if (data?.category) {
       revalidatePath(`/category/${data.category}`);
     }
     revalidatePath(`/product/${productId}`);
     revalidatePath('/admin/products');
+    revalidatePath('/admin/reviews');
 
     return { success: true };
   } catch (error: unknown) {
     console.error('Error adding review:', error);
     return { error: error instanceof Error ? error.message : 'Failed to add review' };
+  }
+}
+
+export async function moderateReview(productId: string, reviewId: string, status: 'approved' | 'rejected') {
+  try {
+    await verifyAdmin();
+    const docRef = adminDb.collection('products').doc(productId);
+    const doc = await docRef.get();
+    if (!doc.exists) {
+      return { error: 'Product not found' };
+    }
+
+    const data = doc.data() || {};
+    const reviewsList: Review[] = Array.isArray(data.reviewsList) ? data.reviewsList : [];
+    const updatedList: Review[] = reviewsList.map((r) =>
+      r.id === reviewId ? { ...r, status } : r
+    );
+
+    const approvedReviews = updatedList.filter((r) => !r.status || r.status === 'approved');
+    const totalReviews = approvedReviews.length;
+    const avgRating = totalReviews > 0
+      ? approvedReviews.reduce((acc: number, curr: Review) => acc + Number(curr.rating || 0), 0) / totalReviews
+      : 0;
+
+    await docRef.update({
+      reviewsList: updatedList,
+      reviews: totalReviews,
+      rating: totalReviews > 0 ? Math.round(avgRating * 10) / 10 : 0,
+    });
+
+    revalidatePath('/');
+    revalidatePath('/shop');
+    revalidatePath(`/product/${productId}`);
+    revalidatePath('/admin/reviews');
+    return { success: true };
+  } catch (error: unknown) {
+    console.error('Error moderating review:', error);
+    return { error: error instanceof Error ? error.message : 'Failed to moderate review' };
   }
 }

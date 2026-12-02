@@ -1,47 +1,47 @@
 "use client";
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Suspense, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
-  const router = useRouter();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      router.push('/');
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [router]);
 
   return (
-    <div style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem' }}>
-      <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '2rem' }}>
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <div style={{ minHeight: '75vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '3rem 1.5rem' }}>
+      <div style={{ width: '76px', height: '76px', borderRadius: '50%', backgroundColor: '#16a34a', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem', boxShadow: '0 10px 30px rgba(22, 163, 74, 0.25)' }}>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </div>
-      <h1 style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '1rem', letterSpacing: '-0.025em' }}>Order Confirmed!</h1>
-      <p style={{ color: 'var(--text-muted)', fontSize: '1.125rem', marginBottom: '0.5rem', maxWidth: '500px' }}>
-        Thank you for your purchase. We've received your order and are getting it ready to be shipped.
+      <h1 style={{ fontSize: '2.25rem', fontWeight: 800, marginBottom: '0.75rem', letterSpacing: '-0.025em' }}>Order Confirmed!</h1>
+      <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', marginBottom: '1rem', maxWidth: '480px', lineHeight: 1.6 }}>
+        Thank you for shopping with Bbetter. We&apos;ve received your order and are preparing it for dispatch.
       </p>
       {orderId && (
-        <p style={{ fontWeight: 500, marginBottom: '2rem' }}>Order ID: {orderId}</p>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem 1.25rem', marginBottom: '2rem', fontSize: '0.95rem' }}>
+          Order ID: <strong style={{ fontFamily: 'monospace' }}>{orderId}</strong>
+        </div>
       )}
-      
-      <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '2rem' }}>
-        Redirecting to home page in 5 seconds...
-      </p>
 
-      <Link href="/" className="btn btn-primary" style={{ padding: '0.875rem 2rem' }}>
-        Return Home Now
-      </Link>
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+        {orderId && (
+          <Link href={`/track-order?id=${encodeURIComponent(orderId)}`} className="btn btn-primary">
+            Track Order
+          </Link>
+        )}
+        <Link href="/my-orders" className="btn btn-outline">
+          My Orders
+        </Link>
+        <Link href="/shop" className="btn btn-outline">
+          Continue Shopping
+        </Link>
+      </div>
     </div>
   );
 }
 
 export default function SuccessPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading...</div>}>
+    <Suspense fallback={<div style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading...</div>}>
       <SuccessContent />
     </Suspense>
   );

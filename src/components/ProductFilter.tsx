@@ -45,9 +45,11 @@ function FilterContent() {
         }}
       >
         <option value="default">Featured</option>
+        <option value="most-selling">Popularity</option>
+        <option value="newest">Newest</option>
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
-        <option value="most-selling">Most Selling</option>
+        <option value="rating">Customer Rating</option>
       </select>
     </div>
   );

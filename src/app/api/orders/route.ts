@@ -34,18 +34,35 @@ export async function POST(request: Request) {
       // Guest checkout — no session required, that's fine
     }
 
+    // Aggregate quantities per productId to prevent duplicate items bypassing stock checks
+    const aggregatedItemsMap = new Map<string, { id: string; name: string; quantity: number }>();
+    for (const rawItem of orderDetails.items) {
+      if (!rawItem?.id) continue;
+      const qty = Math.max(1, parseInt(String(rawItem.quantity)) || 1);
+      const existing = aggregatedItemsMap.get(rawItem.id);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        aggregatedItemsMap.set(rawItem.id, { id: rawItem.id, name: String(rawItem.name || 'Item'), quantity: qty });
+      }
+    }
+
+    const aggregatedItems = Array.from(aggregatedItemsMap.values());
+    if (aggregatedItems.length === 0) {
+      return NextResponse.json({ error: 'Order must contain at least one valid item' }, { status: 400 });
+    }
+
     // Server-side price & stock validation — fetch real data from DB
-    const productIds: string[] = orderDetails.items.map((i: { id: string }) => i.id);
     const productDocs = await Promise.all(
-      productIds.map((id: string) => adminDb.collection('products').doc(id).get())
+      aggregatedItems.map(item => adminDb.collection('products').doc(item.id).get())
     );
 
     const validatedItems = [];
-    let serverTotal = 0;
+    let serverTotalPaise = 0;
 
     for (let i = 0; i < productDocs.length; i++) {
       const productDoc = productDocs[i];
-      const clientItem = orderDetails.items[i];
+      const clientItem = aggregatedItems[i];
 
       if (!productDoc.exists) {
         return NextResponse.json(
@@ -63,7 +80,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const qty = Math.max(1, parseInt(String(clientItem.quantity)) || 1);
+      const qty = clientItem.quantity;
 
       // Stock validation
       if (productData.stock !== undefined && productData.stock !== null) {
@@ -81,8 +98,9 @@ export async function POST(request: Request) {
         }
       }
 
-      const serverPrice = productData.price;
-      serverTotal += serverPrice * qty;
+      const serverPrice = Number(productData.price) || 0;
+      const itemPaise = Math.round(serverPrice * 100);
+      serverTotalPaise += itemPaise * qty;
 
       validatedItems.push({
         id: productDoc.id,
@@ -94,8 +112,10 @@ export async function POST(request: Request) {
       });
     }
 
+    const serverTotal = Math.round(serverTotalPaise) / 100;
+
     // Server-side coupon validation (if coupon code provided)
-    let serverDiscount = 0;
+    let serverDiscountPaise = 0;
     let appliedCouponCode: string | null = null;
 
     if (orderDetails.couponCode) {
@@ -112,19 +132,22 @@ export async function POST(request: Request) {
 
         if (isValid) {
           if (coupon.type === 'percentage') {
-            serverDiscount = Math.round((serverTotal * coupon.value) / 100);
-            if (coupon.maxDiscount) serverDiscount = Math.min(serverDiscount, coupon.maxDiscount);
+            serverDiscountPaise = Math.round((serverTotalPaise * coupon.value) / 100);
+            if (coupon.maxDiscount) {
+              serverDiscountPaise = Math.min(serverDiscountPaise, Math.round(coupon.maxDiscount * 100));
+            }
           } else if (coupon.type === 'fixed') {
-            serverDiscount = Math.min(coupon.value, serverTotal);
+            serverDiscountPaise = Math.min(Math.round(coupon.value * 100), serverTotalPaise);
           }
-          serverDiscount = Math.min(serverDiscount, serverTotal);
+          serverDiscountPaise = Math.min(serverDiscountPaise, serverTotalPaise);
           appliedCouponCode = normalizedCode;
         }
       }
       // If coupon is invalid, we silently ignore it (don't block order) — discount is just 0
     }
 
-    const finalTotal = Math.max(0, serverTotal - serverDiscount);
+    const serverDiscount = Math.round(serverDiscountPaise / 100);
+    const finalTotal = Math.max(0, Math.round((serverTotalPaise - serverDiscount * 100) / 100));
 
     const orderData = {
       items: validatedItems,

@@ -1,16 +1,41 @@
+export interface SavedAddress {
+  id: string;
+  label?: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  apartment?: string;
+  city: string;
+  state: string;
+  pinCode: string;
+  phone: string;
+  isDefault?: boolean;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
   displayName?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
   role?: string;
+  addresses?: SavedAddress[];
+  wishlist?: string[];
   createdAt?: string;
 }
 
 export interface Review {
   id: string;
+  productId?: string;
+  customerName?: string;
+  userEmail?: string;
+  title?: string;
   rating: number;
   description: string;
   image?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+  verifiedPurchase?: boolean;
   createdAt: string;
 }
 

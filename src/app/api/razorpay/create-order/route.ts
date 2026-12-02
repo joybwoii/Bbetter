@@ -1,14 +1,30 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
+import { adminDb } from '@/lib/firebase/admin';
 
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
-    const { amount } = await request.json();
+    const { amount, local_order_id } = await request.json();
 
-    if (!amount) {
-      return NextResponse.json({ error: 'Amount is required' }, { status: 400 });
+    let authoritativeAmount = Number(amount);
+
+    // Always prefer server-stored order total when local_order_id is provided
+    if (local_order_id) {
+      const orderDoc = await adminDb.collection('orders').doc(String(local_order_id)).get();
+      if (!orderDoc.exists) {
+        return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+      }
+      const orderData = orderDoc.data();
+      if (orderData?.paymentStatus === 'Paid') {
+        return NextResponse.json({ error: 'Order is already paid' }, { status: 400 });
+      }
+      authoritativeAmount = Number(orderData?.total || 0);
+    }
+
+    if (!authoritativeAmount || authoritativeAmount <= 0) {
+      return NextResponse.json({ error: 'Valid amount is required' }, { status: 400 });
     }
 
     if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
@@ -24,9 +40,9 @@ export async function POST(request: Request) {
     });
 
     const options = {
-      amount: amount * 100, // Amount in paise
+      amount: Math.round(authoritativeAmount * 100), // Integer paise
       currency: 'INR',
-      receipt: `rcpt_${Date.now()}`,
+      receipt: local_order_id ? `rcpt_${local_order_id}` : `rcpt_${Date.now()}`,
     };
 
     const order = await razorpay.orders.create(options);

@@ -177,7 +177,10 @@ export default function CheckoutPage() {
         const rzpOrderRes = await fetch('/api/razorpay/create-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: amountForPayment })
+          body: JSON.stringify({
+            amount: amountForPayment,
+            local_order_id: orderData.documentId
+          })
         });
         const rzpOrderData = await rzpOrderRes.json();
         

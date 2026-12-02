@@ -171,11 +171,14 @@
   to { transform: translateX(0); }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .links {
     display: none;
   }
   .mobileMenuBtn {
     display: flex;
+  }
+  .actions {
+    gap: 0.4rem;
   }
 }

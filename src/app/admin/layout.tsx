@@ -55,6 +55,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: 'Products', path: '/admin/products' },
     { name: 'Categories', path: '/admin/categories' },
     { name: 'Coupons', path: '/admin/coupons' },
+    { name: 'Reviews', path: '/admin/reviews' },
     { name: 'Users', path: '/admin/users' },
     { name: 'Settings', path: '/admin/settings' },
   ];
