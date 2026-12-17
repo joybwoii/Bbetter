@@ -74,7 +74,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col font-sans antialiased text-foreground bg-background">
         <Script
           id="meta-pixel"
-          strategy="afterInteractive"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               !function(f,b,e,v,n,t,s)
